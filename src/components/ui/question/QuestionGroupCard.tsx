@@ -25,7 +25,8 @@ export const questionImageUrl = (photo: Pick<QuestionPhoto, "key" | "url">) =>
 export function QuestionPhotoGrid({ photos }: { photos?: QuestionPhoto[] | null }) {
   if (!photos?.length) return null;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    // 그림이 한 장이면 한 칸으로 넓게 보여 준다(표·문서 그림의 글자가 읽히도록).
+    <div className={photos.length === 1 ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
       {[...photos]
         .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
         .map((photo) => {
@@ -42,7 +43,12 @@ export function QuestionPhotoGrid({ photos }: { photos?: QuestionPhoto[] | null 
                   <img
                     src={url}
                     alt={label}
-                    className="max-h-80 w-full object-contain"
+                    // 한 장이면 원본 크기까지만 보여 주고(억지로 늘리지 않음), 칸보다 크면 줄인다.
+                    className={
+                      photos.length === 1
+                        ? "mx-auto block h-auto max-h-[36rem] w-auto max-w-full object-contain"
+                        : "max-h-80 w-full object-contain"
+                    }
                     loading="lazy"
                   />
                 </button>
