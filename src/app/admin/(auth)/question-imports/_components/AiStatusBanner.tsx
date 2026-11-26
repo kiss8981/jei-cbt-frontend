@@ -31,10 +31,9 @@ export function AiStatusBanner() {
               ? "AI 연결 상태를 불러오지 못했습니다."
               : (data?.message ?? "AI 연결 확인 중")}
           </span>
+          {/* 도구 버전은 선생님에게 필요 없는 정보라 화면에는 쓰지 않는다(화면 낭독기와 문의 대응용으로만 남김). */}
           {ready && data?.cliVersion && (
-            <span className="[overflow-wrap:anywhere] text-xs text-muted-foreground">
-              {data.cliVersion}
-            </span>
+            <span className="sr-only">분석 도구 버전 {data.cliVersion}</span>
           )}
         </div>
       </div>
