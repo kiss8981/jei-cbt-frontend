@@ -1,3 +1,4 @@
+import type { QuestionGroupData, QuestionPhoto } from '@/components/ui/question/QuestionGroupCard';
 import { Expose } from "class-transformer";
 
 export class GetQuestionSessionResultAppDto {
@@ -20,6 +21,12 @@ export class GetQuestionSessionResultAppDto {
 export class GetQuestionSessionResultItemAppDto {
   @Expose()
   title: string;
+
+  @Expose()
+  group?: QuestionGroupData | null;
+
+  @Expose()
+  choices?: { id: number; option: string; image?: QuestionPhoto | null }[];
 
   @Expose()
   questionId: number;

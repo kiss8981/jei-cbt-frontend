@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import ResultDialogByWrong from "./ResultDialogByWrong";
-import { QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
+import { questionImageUrl } from "./QuestionGroupCard";
+import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
 interface OptionItem {
   id: number;
   option: string;
+  image?: Pick<QuestionPhoto, 'key' | 'url'> | null;
 }
 
 interface QuestionState {
@@ -27,6 +29,7 @@ interface QuestionMultipleChoiceInputProps {
   question: string;
   additionalText?: string | null;
   photos?: QuestionPhoto[] | null;
+  group?: QuestionGroupData | null;
   options: OptionItem[];
   isMultiple: boolean;
   initialUserAnswer?: string;
@@ -39,6 +42,7 @@ export const QuestionMultipleChoiceInput = ({
   question,
   additionalText,
   photos,
+  group,
   options,
   isMultiple,
   initialUserAnswer,
@@ -91,6 +95,7 @@ export const QuestionMultipleChoiceInput = ({
           question={question}
           additionalText={additionalText}
           photos={photos}
+          group={group}
         />
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -110,6 +115,7 @@ export const QuestionMultipleChoiceInput = ({
                   </span>
                   <span className="text-base leading-relaxed text-slate-800">
                     {option.option}
+                      {option.image && <img src={questionImageUrl(option.image)} alt="보기 그림" className="mt-2 max-h-64 max-w-full object-contain" />}
                   </span>
                 </div>
               ))}

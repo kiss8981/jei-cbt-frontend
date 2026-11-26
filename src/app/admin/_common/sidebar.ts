@@ -8,6 +8,10 @@ export const SidebarItems = {
       path: "/admin/units",
       activePaths: ["/admin/units"],
     },
+    "문제 AI 등록": {
+      path: "/admin/question-imports",
+      activePaths: ["/admin/question-imports"],
+    },
     "문제 조회": {
       path: "/admin/questions",
       activePaths: ["/admin/questions"],

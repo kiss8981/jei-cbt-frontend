@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionGroupCard, QuestionPhotoGrid } from '@/components/ui/question/QuestionGroupCard';
 import { useQuestionSessionResult } from "@/app/(app)/_hooks/useQuestionSession";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -175,9 +176,14 @@ const QuestionSessionResult = ({ sessionId }: { sessionId: number }) => {
                     )}
                   </div>
 
+                  {detail.group && <QuestionGroupCard group={detail.group} />}
                   <h3 className="text-sm font-semibold text-gray-900 leading-relaxed mb-4">
                     {detail.title}
                   </h3>
+
+                  {detail.choices?.some(choice => choice.image) && <QuestionPhotoGrid photos={detail.choices.flatMap(choice =>
+                    choice.image ? [{ ...choice.image, originalFileName: choice.option }] : []
+                  )} />}
 
                   {/* 답안 비교 영역 */}
                   <div className="flex flex-col gap-2 text-sm bg-gray-50/80 p-3 rounded-lg border border-gray-100">

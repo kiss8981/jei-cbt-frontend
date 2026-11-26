@@ -36,7 +36,7 @@ export class UpdateQuestionAdminDto {
   answersForCorrectAnswerForTrueFalse?: boolean; // 진위형 정답
 
   @IsOptional()
-  answersForMultipleChoice?: CreateQuestionMultipleChoiceAdminDto[]; // 선다형 보기 목록
+  answersForMultipleChoice?: UpdateQuestionMultipleChoiceAdminDto[]; // 선다형 보기 목록
 
   @IsOptional()
   answersForMatching?: UpdateQuestionMatchingAdminDto[]; // 연결형 보기 목록
@@ -118,6 +118,8 @@ export class CreateQuestionMultipleChoiceAdminDto {
 }
 
 export class UpdateQuestionMultipleChoiceAdminDto {
+  imageKey?: string | null;
+
   @IsNumber()
   @IsOptional()
   id: number | null; // 보기 ID (기존 보기인 경우에만 필요, 새로 추가하는 보기는 null)

@@ -1,5 +1,5 @@
 import React from "react";
-import Question from "./_components/Question";
+import { QuestionDetail } from "./_components/QuestionDetail";
 
 const AdminQuestionDetailPage = async ({
   params,
@@ -10,7 +10,7 @@ const AdminQuestionDetailPage = async ({
 
   return (
     <div className="flex flex-col px-8 py-4 gap-8">
-      <Question questionId={id} />
+      <QuestionDetail questionId={Number(id)} />
     </div>
   );
 };

@@ -1,0 +1,55 @@
+"use client";
+
+import { useQuestionImportStatus } from "@/app/admin/_hooks/apis/useQuestionImport";
+import { CircleAlert, CircleCheck, Clock3, RotateCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export function AiStatusBanner() {
+  const { data, error, isValidating, mutate } = useQuestionImportStatus();
+  const ready = data?.loggedIn && !error;
+  const pending = !data && !error;
+  const Icon = ready ? CircleCheck : pending ? Clock3 : CircleAlert;
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 px-3 py-2 text-sm sm:px-4 dark:border-border">
+      <div
+        role="status"
+        className="flex min-w-0 flex-1 items-start gap-2.5 py-1"
+      >
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            "mt-0.5 size-4 shrink-0",
+            ready && "text-emerald-700 dark:text-emerald-300",
+            pending && "text-muted-foreground",
+            !ready && !pending && "text-amber-700 dark:text-amber-300",
+          )}
+        />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 leading-relaxed">
+          <span className="font-medium">
+            {error
+              ? "AI 연결 상태를 불러오지 못했습니다."
+              : (data?.message ?? "AI 연결 확인 중")}
+          </span>
+          {ready && data?.cliVersion && (
+            <span className="[overflow-wrap:anywhere] text-xs text-muted-foreground">
+              {data.cliVersion}
+            </span>
+          )}
+        </div>
+      </div>
+      {!ready && !pending && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={isValidating}
+          onClick={() => void mutate().catch(() => undefined)}
+        >
+          <RotateCw aria-hidden="true" />
+          다시 확인
+        </Button>
+      )}
+    </div>
+  );
+}

@@ -11,7 +11,7 @@ import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import { SubmissionAnswersForMatchingAppDto } from "@/lib/http/apis/dtos/app/question/submission-answer-request.app.dto";
 import ResultDialogByWrong from "./ResultDialogByWrong";
-import { QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
+import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
 interface MatchingItem {
   id: number;
@@ -36,6 +36,7 @@ interface QuestionMatchingProps {
   question?: string;
   additionalText?: string | null;
   photos?: QuestionPhoto[] | null;
+  group?: QuestionGroupData | null;
   leftItems: MatchingItem[];
   rightItems: MatchingItem[];
   initialUserAnswer?: SubmissionAnswersForMatchingAppDto[];
@@ -49,6 +50,7 @@ export const QuestionMatching = ({
   question = "다음 항목들을 바르게 연결하시오.",
   additionalText,
   photos,
+  group,
   leftItems,
   rightItems,
   initialUserAnswer,
@@ -120,6 +122,7 @@ export const QuestionMatching = ({
           question={question}
           additionalText={additionalText}
           photos={photos}
+          group={group}
         />
 
         <form onSubmit={handleSubmit} className="space-y-4">

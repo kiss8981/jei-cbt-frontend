@@ -30,6 +30,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             initialUserAnswer={(userAnswer as unknown as boolean) || false}
             questionState={questionState}
@@ -43,6 +44,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             initialUserAnswer={(userAnswer as string) || ""}
             questionState={questionState}
@@ -56,6 +58,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.title}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             leftItems={question.leftItems}
             rightItems={question.rightItems}
@@ -73,6 +76,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             options={question.choices}
             isMultiple={question.isMultipleAnswer}
@@ -88,6 +92,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             options={question.choices}
             isMultiple={question.isMultipleAnswer}
@@ -103,6 +108,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             questionState={questionState}
             answerState={answerState}
@@ -115,6 +121,7 @@ const QuestionSessionAnswer = () => {
             key={questionKey}
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             initialUserAnswer={(userAnswer as string) || ""}
             questionState={questionState}

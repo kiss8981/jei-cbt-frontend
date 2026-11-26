@@ -30,6 +30,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionTrueFalse
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             questionState={{
               isFirstQuestion: true,
@@ -44,6 +45,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionInterview
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             questionState={{
               isFirstQuestion: true,
@@ -58,6 +60,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionMatching
             question={question.title}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             leftItems={question.leftItems}
             rightItems={question.rightItems}
@@ -74,6 +77,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionMultipleChoice
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             options={question.choices}
             isMultiple={question.isMultipleAnswer}
@@ -90,6 +94,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionMultipleChoiceInput
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             options={question.choices}
             isMultiple={question.isMultipleAnswer}
@@ -106,6 +111,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionMultipleShort
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             questionState={{
               isFirstQuestion: true,
@@ -120,6 +126,7 @@ const WrongQuestionAnswer = ({ wrongId }: { wrongId: number }) => {
           <QuestionShortAnswer
             question={question.question}
             additionalText={question.additionalText}
+            group={question.group}
             photos={question.photos}
             questionState={{
               isFirstQuestion: true,

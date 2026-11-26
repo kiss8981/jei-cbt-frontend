@@ -68,11 +68,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { QuestionGroupEditor } from './QuestionGroupEditor';
+import { QuestionPhotoGrid, questionImageUrl } from '@/components/ui/question/QuestionGroupCard';
+import { uploadFileToS3, useS3PresignedUrls } from '@/app/admin/_hooks/apis/useUpload';
 import useAppRouter from "@/hooks/useAppRouter";
 
 const QUESTION_TYPES = Object.values(QuestionType);
 
-const Question = ({ questionId }: { questionId?: number }) => {
+/** 세트 화면 안에서 한 문제만 고칠 때 쓰는 설정 */
+export interface EmbeddedQuestionEditor {
+  onCancel: () => void;
+  onSaved: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}
+
+const Question = ({
+  questionId,
+  embedded,
+}: {
+  questionId?: number;
+  embedded?: EmbeddedQuestionEditor;
+}) => {
   const isCreate = questionId == null;
   const { navigate } = useAppRouter();
   const [createType, setCreateType] = useState<QuestionType>(
@@ -86,6 +102,8 @@ const Question = ({ questionId }: { questionId?: number }) => {
   } = useQuestion(questionId ?? 0);
   const { handleEdit, isUpdating } = useQuestionUpdate(questionId ?? 0);
   const { handleCreate, isCreating } = useQuestionCreate();
+  const { getPresignedUrls } = useS3PresignedUrls();
+  const [choiceUploading, setChoiceUploading] = useState(false);
   const { units } = useUnits({ page: 1, limit: 1000 });
   const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
   const question = useMemo(
@@ -204,6 +222,10 @@ const Question = ({ questionId }: { questionId?: number }) => {
   }, [watchedTitle]);
 
   const { isDirty } = form.formState;
+  const onDirtyChange = embedded?.onDirtyChange;
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   // --- Data Loading (Effect) ---
   useEffect(() => {
@@ -318,6 +340,7 @@ const Question = ({ questionId }: { questionId?: number }) => {
               id: ans.id ?? null,
               content: ans.content,
               isCorrect: ans.isCorrect,
+              imageKey: ans.imageKey,
             })) || []
           : [],
 
@@ -378,10 +401,12 @@ const Question = ({ questionId }: { questionId?: number }) => {
       return;
     }
 
+    if (choiceUploading) return;
     const isSuccess = await handleEdit(payload);
 
     if (isSuccess) {
-      form.reset(values);
+      form.reset({ ...values, answersForMultipleChoice: values.answersForMultipleChoice?.map(({ id, content, isCorrect }) => ({ id, content, isCorrect })) });
+      embedded?.onSaved();
     }
   }
 
@@ -395,11 +420,15 @@ const Question = ({ questionId }: { questionId?: number }) => {
 
   return (
     <div className="space-y-6 p-1 pb-24">
+      {!embedded && question.sourceLabel && <p className="text-sm text-muted-foreground">
+        출처 {question.sourceLabel}{question.sourceNumber && ` · ${question.sourceNumber}번`}
+      </p>}
+      {!embedded && question.group && <QuestionGroupEditor group={question.group} onSaved={refetch} />}
       {/* 헤더 */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {isCreate ? "문제 등록" : "문제 수정"}
+            {isCreate ? "문제 등록" : embedded ? "문제 고치기" : "문제 수정"}
           </h1>
           <p className="text-muted-foreground">
             {question.type === QuestionType.INTERVIEW &&
@@ -417,17 +446,40 @@ const Question = ({ questionId }: { questionId?: number }) => {
               "등록한 정답 중 하나와 일치하면 정답으로 인정됩니다. 괄호·영어·띄어쓰기는 입력한 내용대로 비교합니다."}
           </p>
         </div>
-        {!isCreate && (
-          <Button
-            variant="outline"
-            onClick={() => setIsPhotoDialogOpen(true)}
-            className="gap-2"
-          >
-            <ImageIcon className="size-4" />
-            사진 관리 ({question.photos?.length || 0})
+        {embedded && (
+          <Button variant="outline" onClick={embedded.onCancel}>
+            취소
           </Button>
         )}
       </div>
+
+      {/* 지금 붙어 있는 사진을 학생 화면과 같은 크기로 보여 준다(누르면 확대). 내용을 읽으면서 고칠 수 있어야 한다. */}
+      {!isCreate && (
+        <section
+          aria-labelledby="question-photos-title"
+          className="space-y-3 rounded-xl border p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="question-photos-title" className="font-semibold">
+              문제 사진
+            </h2>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsPhotoDialogOpen(true)}
+              className="gap-2"
+            >
+              <ImageIcon className="size-4" />
+              {question.photos?.length ? "사진 바꾸기" : "사진 넣기"}
+            </Button>
+          </div>
+          {question.photos?.length ? (
+            <QuestionPhotoGrid photos={question.photos} />
+          ) : (
+            <p className="text-sm text-muted-foreground">붙은 사진이 없어요.</p>
+          )}
+        </section>
+      )}
 
       <Form {...form}>
         <form onSubmit={e => e.preventDefault()} className="space-y-6">
@@ -756,11 +808,56 @@ const Question = ({ questionId }: { questionId?: number }) => {
                           </FormItem>
                         )}
                       />
+                      {!isCreate && <FormField
+                        control={form.control}
+                        name={`answersForMultipleChoice.${index}.imageKey`}
+                        render={({ field }) => {
+                          const id = form.getValues(`answersForMultipleChoice.${index}.id`);
+                          const original = 'choices' in question ? question.choices.find(choice => Number(choice.id) === id)?.image : undefined;
+                          const key = field.value === undefined ? original?.key : field.value;
+                          return <div className="mt-2 flex flex-wrap items-center gap-2">
+                            {key && <img src={questionImageUrl({ key })} alt={`보기 ${index + 1} 그림`} className="max-h-24 max-w-48 rounded-md border object-contain" />}
+                            {/* 브라우저 기본 "파일 선택" 칸 대신, 무엇을 하는지 적힌 버튼으로 보여 준다. */}
+                            <label
+                              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring ${choiceUploading ? "pointer-events-none opacity-50" : ""}`}
+                            >
+                              <ImageIcon className="size-4" aria-hidden="true" />
+                              {choiceUploading ? "올리는 중…" : key ? "보기 그림 바꾸기" : "보기에 그림 넣기"}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="sr-only"
+                                aria-label={`보기 ${index + 1}에 넣을 그림 고르기`}
+                                disabled={choiceUploading}
+                                onChange={async event => {
+                                  const input = event.target;
+                                  const file = input.files?.[0];
+                                  if (!file) return;
+                                  setChoiceUploading(true);
+                                  try {
+                                    const [upload] = await getPresignedUrls([file]);
+                                    await uploadFileToS3(file, upload.uploadUrl);
+                                    field.onChange(upload.key);
+                                  } catch (error) {
+                                    toast.error(error instanceof Error ? error.message : "그림을 올리지 못했어요. 다시 시도해 주세요.");
+                                  } finally {
+                                    // 같은 파일을 다시 고를 수 있게 비운다.
+                                    input.value = "";
+                                    setChoiceUploading(false);
+                                  }
+                                }}
+                              />
+                            </label>
+                            {key && <Button type="button" variant="ghost" size="sm" onClick={() => field.onChange(null)}>그림 빼기</Button>}
+                          </div>;
+                        }}
+                      />}
                     </div>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
+                      disabled={choiceUploading}
                       onClick={() => removeMultipleChoice(index)}
                     >
                       <Trash2 className="size-4" />

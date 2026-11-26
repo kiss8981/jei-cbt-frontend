@@ -7,12 +7,14 @@ import ResultDialog from "./ResultDialog";
 import BottomKeypad from "./BottomKeypad";
 import { MultipleChoiceSegment } from "./MultipleChoiceSegment";
 import ResultDialogByWrong from "./ResultDialogByWrong";
-import { QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
+import { questionImageUrl } from "./QuestionGroupCard";
+import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
 // 1. 옵션 타입
 interface OptionItem {
   id: number;
   option: string;
+  image?: Pick<QuestionPhoto, 'key' | 'url'> | null;
 }
 
 // 2. 상태 및 액션 타입 정의 (공통 패턴)
@@ -34,6 +36,7 @@ interface QuestionChoiceProps {
   question: string;
   additionalText?: string | null;
   photos?: QuestionPhoto[] | null;
+  group?: QuestionGroupData | null;
   isMultiple: boolean;
   options: OptionItem[];
   initialUserAnswer?: number[];
@@ -47,6 +50,7 @@ export const QuestionMultipleChoice = ({
   question,
   additionalText,
   photos,
+  group,
   isMultiple,
   options,
   initialUserAnswer,
@@ -129,6 +133,7 @@ export const QuestionMultipleChoice = ({
           question={question}
           additionalText={additionalText}
           photos={photos}
+          group={group}
         >
           {isMultiple && (
             <span className="text-sm font-normal text-muted-foreground ml-2">
@@ -161,6 +166,7 @@ export const QuestionMultipleChoice = ({
                       className="text-base flex-1 ml-3 leading-relaxed cursor-pointer"
                     >
                       {optionItem.option}
+                      {optionItem.image && <img src={questionImageUrl(optionItem.image)} alt="보기 그림" className="mt-2 max-h-64 max-w-full object-contain" />}
                     </Label>
                   </div>
                 );
@@ -184,6 +190,7 @@ export const QuestionMultipleChoice = ({
                         className="text-base flex-1 ml-3 leading-relaxed cursor-pointer"
                       >
                         {optionItem.option}
+                      {optionItem.image && <img src={questionImageUrl(optionItem.image)} alt="보기 그림" className="mt-2 max-h-64 max-w-full object-contain" />}
                       </Label>
                     </div>
                   );

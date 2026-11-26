@@ -2,8 +2,9 @@
 
 import { useMemo, useRef, useState } from "react";
 import { mutate } from "swr";
-import { Download, Upload } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUnits } from "@/app/admin/_hooks/apis/useUnits";
@@ -72,8 +73,16 @@ export function QuestionExcel() {
   });
 
   return <>
-    <Button variant="outline" onClick={() => open("download")}><Download className="h-4 w-4" />엑셀 다운로드</Button>
-    <Button variant="outline" onClick={() => open("upload")}><Upload className="h-4 w-4" />일괄 업로드</Button>
+    {/* 자주 쓰지 않는 엑셀 기능은 메뉴 하나로 묶었어요. */}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline"><FileSpreadsheet className="h-4 w-4" />엑셀<ChevronDown className="h-4 w-4" /></Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => open("download")}><Download className="h-4 w-4" />엑셀 다운로드</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => open("upload")}><Upload className="h-4 w-4" />일괄 업로드</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
     <Dialog open={mode !== null} onOpenChange={open => { if (!open && !busy) setMode(null); }}>
       <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto" showCloseButton={!busy}>
         <DialogHeader>
