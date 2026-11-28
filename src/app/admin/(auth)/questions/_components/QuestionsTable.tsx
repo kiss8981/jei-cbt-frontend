@@ -31,8 +31,7 @@ interface QuestionTableProps {
 /**
  * 머리글·본문·로딩 뼈대가 이 열 정의 하나를 함께 쓴다.
  * 색(tone)은 다른 관리자 표(능력단위·회원)처럼 첫 데이터 열부터 하나 건너 하나씩 칠한다.
- * 출처 열은 넓은 화면에서만 보이고 좁은 화면에서는 문제 이름 아래로 옮긴다.
- * 출처 열이 숨으면 등록일 열이 색을 이어받아 번갈아 칠하기가 유지된다.
+ * 출처는 목록에 쓰지 않는다(문제를 열면 상세 화면에서 볼 수 있다).
  */
 const COLUMNS = [
   { key: "select", header: "", width: "w-10", tone: "" },
@@ -40,8 +39,7 @@ const COLUMNS = [
   { key: "type", header: "유형", width: "w-24", tone: "" },
   { key: "title", header: "문제 이름", width: "", tone: "bg-accent" },
   { key: "unit", header: "능력단위", width: "w-32", tone: "" },
-  { key: "source", header: "출처", width: "hidden w-48 xl:table-cell", tone: "bg-accent" },
-  { key: "createdAt", header: "등록일", width: "w-36", tone: "bg-accent xl:bg-transparent" },
+  { key: "createdAt", header: "등록일", width: "w-36", tone: "bg-accent" },
 ] as const;
 
 type ColumnKey = (typeof COLUMNS)[number]["key"];
@@ -82,15 +80,6 @@ function selectionState(items: QuestionListRowQuestion[], selectedIds: ReadonlyS
   return { all: items.length > 0 && count === items.length, some: count > 0 };
 }
 
-function SourceText({ item }: { item: QuestionListRowQuestion }) {
-  if (!item.sourceLabel) return null;
-  return (
-    <>
-      {item.sourceLabel}
-      {item.sourceNumber && ` · ${item.sourceNumber}번`}
-    </>
-  );
-}
 
 const formatDate = (value: Date | string) => dayjs(value).format("YYYY-MM-DD HH:mm");
 
@@ -156,16 +145,8 @@ function QuestionRow({
             </span>
           )}
         </div>
-        {!member && item.sourceLabel && (
-          <p className="mt-1 text-xs text-muted-foreground xl:hidden">
-            <SourceText item={item} />
-          </p>
-        )}
       </TableCell>
       <TableCell className={cellClass("unit")}>{item.unitName}</TableCell>
-      <TableCell className={cellClass("source", "text-sm")}>
-        {member ? item.sourceNumber && `${item.sourceNumber}번` : <SourceText item={item} />}
-      </TableCell>
       <TableCell className={cellClass("createdAt", "text-sm tabular-nums")}>
         {formatDate(item.createdAt)}
       </TableCell>
@@ -235,16 +216,12 @@ function SetRows({
               {group.passagePreview && (
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{group.passagePreview}</p>
               )}
-              {first.sourceLabel && (
-                <p className="mt-1 text-xs text-muted-foreground xl:hidden">{first.sourceLabel}</p>
-              )}
             </div>
           </div>
         </TableCell>
         <TableCell className={cellClass("unit")}>
           {units.length === 1 ? units[0] : "여러 능력단위"}
         </TableCell>
-        <TableCell className={cellClass("source", "text-sm")}>{first.sourceLabel}</TableCell>
         <TableCell className={cellClass("createdAt", "text-sm tabular-nums")}>{formatDate(latest)}</TableCell>
       </TableRow>
       {open &&
