@@ -3,71 +3,222 @@
 import { useState } from "react";
 import Link from "next/link";
 import dayjs from "dayjs";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FilterField } from "@/components/ui/filterField";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Pagination } from "@/components/ui/pagination";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
 } from "@/components/ui/table";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
-import { deleteAdminNotice, useAdminNotices } from "@/app/admin/_hooks/apis/useNotices";
-import { toast } from "sonner";
+import {
+  deleteAdminNotice,
+  useAdminNotices,
+} from "@/app/admin/_hooks/apis/useNotices";
+import {
+  AdminListBody,
+  AdminListSummary,
+  AdminPageHeader,
+  listCountText,
+} from "@/app/admin/_components/AdminPage";
+import {
+  AdminTable,
+  VisibleBadge,
+  adminCellClass,
+  adminRowClass,
+  type AdminColumn,
+} from "@/app/admin/_components/AdminTable";
+import { useAdminConfirm } from "@/app/admin/_components/useAdminConfirm";
+
+const PAGE_SIZE = 20;
+
+const COLUMNS: readonly AdminColumn[] = [
+  { key: "id", header: "번호", className: "w-20" },
+  { key: "title", header: "제목" },
+  { key: "visible", header: "학생 화면", className: "w-28" },
+  { key: "attachments", header: "첨부", className: "w-24" },
+  { key: "createdAt", header: "등록일", className: "w-44" },
+  { key: "manage", header: "관리", className: "w-40" },
+];
+
+type Published = "ALL" | "true" | "false";
 
 export function Notices() {
   const [page, setPage] = useState(1);
-  const [input, setInput] = useState("");
   const [keyword, setKeyword] = useState("");
-  const [published, setPublished] = useState<"ALL" | "true" | "false">("ALL");
-  const { notices, totalCount, isLoading, mutate } = useAdminNotices({
-    page, limit: 20, keyword,
+  const [published, setPublished] = useState<Published>("ALL");
+  const { notices, totalCount, isLoading, error, mutate } = useAdminNotices({
+    page,
+    limit: PAGE_SIZE,
+    keyword: keyword.trim(),
     isPublished: published === "ALL" ? undefined : published === "true",
   });
-  const totalPages = Math.max(1, Math.ceil(totalCount / 20));
+  const { confirm, dialog } = useAdminConfirm();
+  const hasFilter = Boolean(keyword.trim()) || published !== "ALL";
 
-  const remove = async (id: number) => {
-    if (!window.confirm("이 게시글을 삭제하시겠습니까?")) return;
+  const remove = async (id: number, title: string) => {
+    const accepted = await confirm({
+      title: "이 게시글을 삭제할까요?",
+      detail: `‘${title}’ 글이 학생 게시판에서도 사라져요.`,
+      action: "삭제",
+      destructive: true,
+    });
+    if (!accepted) return;
     try {
       await deleteAdminNotice(id);
-      toast.success("게시글이 삭제되었습니다.");
+      toast.success("게시글을 삭제했어요.");
       void mutate();
     } catch {
-      toast.error("게시글 삭제에 실패했습니다.");
+      toast.error("게시글을 삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요.");
     }
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">게시판 관리</h1>
-        <Button asChild><Link href="/admin/notices/create">게시글 작성</Link></Button>
-      </div>
-      <div className="flex flex-wrap gap-2 rounded-xl border p-4">
-        <Input className="max-w-sm" value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { setPage(1); setKeyword(input.trim()); } }} placeholder="제목 검색" />
-        <Button variant="outline" onClick={() => { setPage(1); setKeyword(input.trim()); }}>검색</Button>
-        <Select value={published} onValueChange={value => { setPage(1); setPublished(value as typeof published); }}>
-          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="ALL">전체 상태</SelectItem><SelectItem value="true">공개</SelectItem><SelectItem value="false">숨김</SelectItem></SelectContent>
-        </Select>
-      </div>
-      <div className="overflow-hidden rounded-xl border">
-        <Table>
-          <TableHeader><TableRow><TableHead className="w-20">ID</TableHead><TableHead>제목</TableHead><TableHead className="w-24">상태</TableHead><TableHead className="w-24">첨부</TableHead><TableHead className="w-40">작성일</TableHead><TableHead className="w-40">관리</TableHead></TableRow></TableHeader>
+    <>
+      <AdminPageHeader
+        title="게시판 관리"
+        description="학생 게시판에 올릴 글을 쓰고 고쳐요."
+      >
+        <Button asChild>
+          <Link href="/admin/notices/create">
+            <Plus aria-hidden="true" />
+            게시글 쓰기
+          </Link>
+        </Button>
+      </AdminPageHeader>
+
+      <Card className="m-0 p-0">
+        <Table className="overflow-hidden rounded-xl">
           <TableBody>
-            {isLoading ? <TableRow><TableCell colSpan={6} className="h-32 text-center">불러오는 중...</TableCell></TableRow> : notices.length === 0 ? <TableRow><TableCell colSpan={6} className="h-32 text-center text-muted-foreground">등록된 게시글이 없습니다.</TableCell></TableRow> : notices.map(notice => (
-              <TableRow key={notice.id}>
-                <TableCell>{notice.id}</TableCell><TableCell className="font-medium">{notice.title}</TableCell>
-                <TableCell><Badge variant={notice.isPublished ? "default" : "secondary"}>{notice.isPublished ? "공개" : "숨김"}</Badge></TableCell>
-                <TableCell>{notice.attachmentCount}개</TableCell><TableCell>{dayjs(notice.createdAt).format("YYYY-MM-DD HH:mm")}</TableCell>
-                <TableCell><div className="flex gap-2"><Button size="sm" variant="outline" asChild><Link href={`/admin/notices/${notice.id}`}>수정</Link></Button><Button size="sm" variant="destructive" onClick={() => void remove(notice.id)}>삭제</Button></div></TableCell>
-              </TableRow>
-            ))}
+            <TableRow>
+              <FilterField label="검색">
+                <Input
+                  type="text"
+                  placeholder="게시글 제목"
+                  className="border-0 shadow-none hover:bg-accent"
+                  value={keyword}
+                  onChange={event => {
+                    setPage(1);
+                    setKeyword(event.target.value);
+                  }}
+                />
+              </FilterField>
+              <FilterField label="학생 화면" isLast>
+                <Select
+                  value={published}
+                  onValueChange={value => {
+                    setPage(1);
+                    setPublished(value as Published);
+                  }}
+                >
+                  <SelectTrigger className="w-full border-0 shadow-none">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">전체</SelectItem>
+                    <SelectItem value="true">보임</SelectItem>
+                    <SelectItem value="false">숨김</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FilterField>
+            </TableRow>
           </TableBody>
         </Table>
-      </div>
-      <div className="flex items-center justify-center gap-3"><Button variant="outline" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>이전</Button><span className="text-sm">{page} / {totalPages} ({totalCount}건)</span><Button variant="outline" disabled={page >= totalPages} onClick={() => setPage(value => value + 1)}>다음</Button></div>
-    </div>
+      </Card>
+
+      <AdminListBody>
+        <AdminListSummary
+          text={listCountText({
+            isLoading,
+            error,
+            totalCount,
+            label: "게시글",
+          })}
+          onReset={
+            hasFilter
+              ? () => {
+                  setPage(1);
+                  setKeyword("");
+                  setPublished("ALL");
+                }
+              : undefined
+          }
+        />
+        <AdminTable
+          columns={COLUMNS}
+          isLoading={isLoading}
+          isEmpty={notices.length === 0}
+          emptyText={
+            hasFilter ? "일치하는 게시글이 없어요." : "아직 쓴 게시글이 없어요."
+          }
+        >
+          {notices.map(notice => (
+            <TableRow key={notice.id} className={adminRowClass}>
+              <TableCell className={adminCellClass(0)}>{notice.id}</TableCell>
+              <TableCell
+                className={adminCellClass(1, "font-medium whitespace-normal")}
+              >
+                {notice.title}
+              </TableCell>
+              <TableCell className={adminCellClass(2)}>
+                <VisibleBadge visible={notice.isPublished} />
+              </TableCell>
+              <TableCell className={adminCellClass(3, "tabular-nums")}>
+                {notice.attachmentCount}개
+              </TableCell>
+              <TableCell className={adminCellClass(4, "tabular-nums")}>
+                {dayjs(notice.createdAt).format("YYYY-MM-DD HH:mm")}
+              </TableCell>
+              <TableCell className={adminCellClass(5)}>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" asChild>
+                    <Link
+                      href={`/admin/notices/${notice.id}`}
+                      aria-label={`${notice.title} 고치기`}
+                    >
+                      고치기
+                    </Link>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive hover:text-destructive"
+                    aria-label={`${notice.title} 삭제`}
+                    onClick={() => void remove(notice.id, notice.title)}
+                  >
+                    삭제
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </AdminTable>
+      </AdminListBody>
+
+      <Pagination
+        totalCount={totalCount}
+        isLoading={isLoading}
+        showPageSizeSelector={false}
+        useStore={() => ({
+          page,
+          pageSize: PAGE_SIZE,
+          setPage,
+          setPageSize: () => undefined,
+        })}
+      />
+      {dialog}
+    </>
   );
 }
-

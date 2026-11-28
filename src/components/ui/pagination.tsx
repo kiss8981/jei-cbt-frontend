@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
@@ -33,6 +33,7 @@ interface PaginationProps {
   useStore: () => PaginationStore;
 }
 
+/** 목록 아래의 쪽 넘김. 관리자 목록이 모두 이 모양을 쓴다. */
 export function Pagination({
   totalCount,
   isLoading = false,
@@ -54,10 +55,14 @@ export function Pagination({
   if (totalCount === 0) return null;
 
   return (
-    <div className="flex items-center justify-between px-4 py-4">
-      {showPageSizeSelector && (
-        <div className="hidden items-center gap-2 lg:flex">
-          <Label className="text-sm font-medium">페이지당 행 수</Label>
+    <nav
+      aria-label="쪽 넘기기"
+      // 가운데 "페이지 1 / 3"이 늘 한가운데 오도록 세 칸으로 나눈다.
+      className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 py-2"
+    >
+      {showPageSizeSelector ? (
+        <div className="invisible flex items-center gap-2 lg:visible">
+          <Label className="text-sm font-medium">한 화면에</Label>
           <Select
             value={`${pageSize}`}
             onValueChange={value => {
@@ -69,28 +74,30 @@ export function Pagination({
             }}
             disabled={isLoading}
           >
-            <SelectTrigger className="w-20">
-              <SelectValue placeholder={pageSize} />
+            <SelectTrigger className="w-28" aria-label="한 화면에 볼 개수">
+              <SelectValue placeholder={`${pageSize}개씩`} />
             </SelectTrigger>
             <SelectContent side="top">
               {pageSizeOptions.map(size => (
                 <SelectItem key={size} value={`${size}`}>
-                  {size}
+                  {size}개씩
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
+      ) : (
+        <span aria-hidden="true" />
       )}
 
-      <div className="flex w-fit items-center justify-center text-sm font-medium">
+      <p className="w-fit text-sm font-medium tabular-nums">
         페이지 {page} / {totalPages}
-      </div>
+      </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-end gap-2">
         <Button
           variant="outline"
-          className="hidden h-8 w-8 p-0 lg:flex"
+          className="hidden size-9 p-0 lg:flex"
           onClick={handleFirstPage}
           disabled={!canPreviousPage || isLoading}
           title="첫 페이지로"
@@ -100,7 +107,7 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          className="h-8 w-8 p-0"
+          className="size-9 p-0"
           onClick={handlePreviousPage}
           disabled={!canPreviousPage || isLoading}
           title="이전 페이지로"
@@ -110,7 +117,7 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          className="h-8 w-8 p-0"
+          className="size-9 p-0"
           onClick={handleNextPage}
           disabled={!canNextPage || isLoading}
           title="다음 페이지로"
@@ -120,7 +127,7 @@ export function Pagination({
         </Button>
         <Button
           variant="outline"
-          className="hidden h-8 w-8 p-0 lg:flex"
+          className="hidden size-9 p-0 lg:flex"
           onClick={handleLastPage}
           disabled={!canNextPage || isLoading}
           title="마지막 페이지로"
@@ -129,49 +136,6 @@ export function Pagination({
           <ChevronsRight className="h-4 w-4" />
         </Button>
       </div>
-    </div>
+    </nav>
   );
-}
-
-interface PaginationResultCountProps {
-  isLoading: boolean;
-  error?: Error | null;
-  totalCount: number;
-  currentPage: number;
-  pageSize: number;
-  loadingText?: string;
-  errorText?: string;
-  noResultsText?: string;
-}
-
-export function PaginationResultCount({
-  isLoading,
-  error,
-  totalCount,
-  currentPage,
-  pageSize,
-  loadingText = "로딩중...",
-  errorText = "에러 발생",
-  noResultsText = "검색 결과가 없습니다",
-}: PaginationResultCountProps) {
-  const content = useMemo(() => {
-    if (isLoading) return loadingText;
-    if (error) return errorText;
-    if (totalCount === 0) return noResultsText;
-
-    const start = (currentPage - 1) * pageSize + 1;
-    const end = Math.min(currentPage * pageSize, totalCount);
-    return `${start}-${end} / 총 ${totalCount}개`;
-  }, [
-    isLoading,
-    error,
-    totalCount,
-    currentPage,
-    pageSize,
-    loadingText,
-    errorText,
-    noResultsText,
-  ]);
-
-  return <Label className="mr-auto">{content}</Label>;
 }

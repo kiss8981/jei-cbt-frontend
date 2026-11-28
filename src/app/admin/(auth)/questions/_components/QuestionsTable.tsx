@@ -19,6 +19,10 @@ import dayjs from "dayjs";
 import { typeText } from "@/lib/http/apis/dtos/common/question-type.enum";
 import { cn } from "@/lib/utils";
 import { setDisplayName } from "@/utils/set-heading";
+import {
+  adminHeadRowClass,
+  adminRowClass,
+} from "@/app/admin/_components/AdminTable";
 
 interface QuestionTableProps {
   rows: QuestionListRow[];
@@ -35,7 +39,7 @@ interface QuestionTableProps {
  */
 const COLUMNS = [
   { key: "select", header: "", width: "w-10", tone: "" },
-  { key: "id", header: "No", width: "w-16", tone: "bg-accent" },
+  { key: "id", header: "번호", width: "w-16", tone: "bg-accent" },
   { key: "type", header: "유형", width: "w-24", tone: "" },
   { key: "title", header: "문제 이름", width: "", tone: "bg-accent" },
   { key: "unit", header: "능력단위", width: "w-32", tone: "" },
@@ -45,7 +49,7 @@ const COLUMNS = [
 type ColumnKey = (typeof COLUMNS)[number]["key"];
 const column = (key: ColumnKey) => COLUMNS.find((entry) => entry.key === key)!;
 const cellClass = (key: ColumnKey, extra?: string) =>
-  cn("align-top", column(key).width, column(key).tone, extra);
+  cn(column(key).width, column(key).tone, extra);
 
 function SelectBox({
   checked,
@@ -87,7 +91,7 @@ function LoadingTableBody() {
   return (
     <TableBody>
       {Array.from({ length: 5 }, (_, index) => (
-        <TableRow key={index} className="h-20">
+        <TableRow key={index} className={adminRowClass}>
           {COLUMNS.map((entry) => (
             <TableCell key={entry.key} className={cellClass(entry.key)}>
               <Skeleton className={entry.key === "select" ? "h-4 w-4" : "h-4 w-20"} />
@@ -103,7 +107,7 @@ function EmptyTableBody() {
   return (
     <TableBody>
       <TableRow>
-        <TableCell colSpan={COLUMNS.length} className="py-8 text-center text-muted-foreground">
+        <TableCell colSpan={COLUMNS.length} className="py-10 text-center text-muted-foreground">
           일치하는 문제가 없어요.
         </TableCell>
       </TableRow>
@@ -125,7 +129,7 @@ function QuestionRow({
   showMatched?: boolean;
 }) {
   return (
-    <TableRow className={member ? "h-14" : "h-20"}>
+    <TableRow className={member ? "h-14" : adminRowClass}>
       <TableCell className={cellClass("select")}>
         <SelectBox checked={selected} label={`${item.title} 선택`} onChange={() => onToggle(item)} />
       </TableCell>
@@ -184,7 +188,7 @@ function SetRows({
   const name = setDisplayName(group.title, questions.length);
   return (
     <>
-      <TableRow className="h-20">
+      <TableRow className={adminRowClass}>
         <TableCell className={cellClass("select")}>
           <SelectBox
             checked={state.all}
@@ -254,7 +258,7 @@ export function QuestionsTable({
     <Card className="m-0 p-0">
       <Table className="overflow-hidden rounded-xl">
         <TableHeader>
-          <TableRow className="bg-neutral-300 dark:bg-neutral-600">
+          <TableRow className={adminHeadRowClass}>
             {COLUMNS.map((entry) => (
               <TableHead key={entry.key} className={entry.width}>
                 {entry.key === "select" ? (

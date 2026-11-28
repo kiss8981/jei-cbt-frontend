@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -56,45 +57,62 @@ export function ExamCreateModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="시험 유형 선택" />
-            </SelectTrigger>
-            <SelectContent>
-              {EXAM_TYPE_OPTIONS.filter(option => option.value !== "ALL").map(
-                option => (
+          <div className="grid gap-2">
+            <Label htmlFor="exam-create-type">시험 유형</Label>
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger id="exam-create-type" className="w-full">
+                <SelectValue placeholder="시험 유형 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                {EXAM_TYPE_OPTIONS.filter(
+                  option => option.value !== "ALL"
+                ).map(option => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
-                )
-              )}
-            </SelectContent>
-          </Select>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-          <Input
-            value={title}
-            onChange={e => setTitle(e.target.value)}
-            placeholder="시험 제목"
-          />
+          <div className="grid gap-2">
+            <Label htmlFor="exam-create-title">시험 제목</Label>
+            <Input
+              id="exam-create-title"
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              placeholder="예: 전기기능사 필기"
+            />
+          </div>
 
-          <Select
-            value={isDisplayed ? "ACTIVE" : "INACTIVE"}
-            onValueChange={value => setIsDisplayed(value === "ACTIVE")}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="상태 선택" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ACTIVE">활성</SelectItem>
-              <SelectItem value="INACTIVE">비활성</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="grid gap-2">
+            <Label htmlFor="exam-create-visible">학생 화면</Label>
+            <Select
+              value={isDisplayed ? "ACTIVE" : "INACTIVE"}
+              onValueChange={value => setIsDisplayed(value === "ACTIVE")}
+            >
+              <SelectTrigger id="exam-create-visible" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">보임 (학생이 고를 수 있어요)</SelectItem>
+                <SelectItem value="INACTIVE">숨김 (학생에게 안 보여요)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-3">
           <Button
             type="button"
             variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={isLoading}
+          >
+            취소
+          </Button>
+          <Button
+            type="button"
             onClick={submit}
             disabled={isLoading || !title.trim()}
           >

@@ -38,18 +38,20 @@ export function UnitDeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>능력단위 삭제</DialogTitle>
+          <DialogTitle>
+            {hasQuestions ? "삭제할 수 없어요" : "이 능력단위를 삭제할까요?"}
+          </DialogTitle>
           <DialogDescription>
             {hasQuestions
-              ? `이 능력단위에는 문제 ${questionCount}개가 등록되어 있어 삭제할 수 없습니다. 문제 관리에서 문제를 먼저 삭제해 주세요.`
-              : "삭제한 능력단위는 관리자 목록과 학습자 화면에서 모두 사라집니다."}
+              ? `이 능력단위에는 문제 ${questionCount}개가 들어 있어서 삭제할 수 없어요. 문제 목록에서 문제를 먼저 삭제해 주세요.`
+              : "삭제하면 관리자 목록과 학생 화면에서 모두 사라져요."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="rounded-lg border p-3 text-sm">
           <div className="font-medium">{unit.name}</div>
           <div className="text-muted-foreground">
-            ID {unit.id} · 문제 {questionCount}개
+            번호 {unit.id} · 문제 {questionCount}개
           </div>
         </div>
 

@@ -1,18 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { GetExamAdminDto } from "@/lib/http/apis/dtos/admin/exam/get-exam.admin.dto";
+import {
+  AdminTable,
+  VisibleBadge,
+  adminCellClass,
+  adminRowClass,
+  type AdminColumn,
+} from "@/app/admin/_components/AdminTable";
 import { ExamUpdateModal } from "./ExamUpdateModal";
 
 interface ExamsTableProps {
@@ -20,60 +18,13 @@ interface ExamsTableProps {
   isLoading?: boolean;
 }
 
-const TABLE_HEADERS = ["ID", "시험 유형", "시험 제목", "표시여부", "수정"] as const;
-
-function TableHeaderRow() {
-  return (
-    <TableHeader>
-      <TableRow className="bg-neutral-300 dark:bg-neutral-600">
-        {TABLE_HEADERS.map(header => (
-          <TableHead key={header}>{header}</TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
-  );
-}
-
-function LoadingTableBody() {
-  return (
-    <TableBody>
-      {Array.from({ length: 5 }, (_, idx) => (
-        <TableRow key={idx} className="h-20">
-          <TableCell>
-            <Skeleton className="h-4 w-8" />
-          </TableCell>
-          <TableCell>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell>
-            <Skeleton className="h-4 w-48" />
-          </TableCell>
-          <TableCell>
-            <Skeleton className="h-4 w-16" />
-          </TableCell>
-          <TableCell>
-            <Skeleton className="h-8 w-16" />
-          </TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  );
-}
-
-function EmptyTableBody() {
-  return (
-    <TableBody>
-      <TableRow>
-        <TableCell
-          colSpan={TABLE_HEADERS.length}
-          className="py-8 text-center text-muted-foreground"
-        >
-          일치하는 시험이 없습니다.
-        </TableCell>
-      </TableRow>
-    </TableBody>
-  );
-}
+const COLUMNS: readonly AdminColumn[] = [
+  { key: "id", header: "번호", className: "w-20" },
+  { key: "type", header: "시험 유형", className: "w-44" },
+  { key: "title", header: "시험 제목" },
+  { key: "visible", header: "학생 화면", className: "w-28" },
+  { key: "manage", header: "관리", className: "w-28" },
+];
 
 function ExamTableRow({ item }: { item: GetExamAdminDto }) {
   const [openModal, setOpenModal] = useState(false);
@@ -85,14 +36,23 @@ function ExamTableRow({ item }: { item: GetExamAdminDto }) {
         onOpenChange={setOpenModal}
         exam={item}
       />
-      <TableRow className="h-20">
-        <TableCell>{item.id}</TableCell>
-        <TableCell>{item.type}</TableCell>
-        <TableCell>{item.title}</TableCell>
-        <TableCell>{item.isDisplayed ? "표시" : "숨김"}</TableCell>
-        <TableCell>
-          <Button variant="outline" size="sm" onClick={() => setOpenModal(true)}>
-            수정
+      <TableRow className={adminRowClass}>
+        <TableCell className={adminCellClass(0)}>{item.id}</TableCell>
+        <TableCell className={adminCellClass(1)}>{item.type}</TableCell>
+        <TableCell className={adminCellClass(2, "whitespace-normal")}>
+          {item.title}
+        </TableCell>
+        <TableCell className={adminCellClass(3)}>
+          <VisibleBadge visible={item.isDisplayed} />
+        </TableCell>
+        <TableCell className={adminCellClass(4)}>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`${item.title} 고치기`}
+            onClick={() => setOpenModal(true)}
+          >
+            고치기
           </Button>
         </TableCell>
       </TableRow>
@@ -100,28 +60,17 @@ function ExamTableRow({ item }: { item: GetExamAdminDto }) {
   );
 }
 
-export function ExamsTable({
-  items,
-  isLoading = false,
-}: ExamsTableProps) {
-  const tableBody = useMemo(() => {
-    if (isLoading) return <LoadingTableBody />;
-    if (!items.length) return <EmptyTableBody />;
-    return (
-      <TableBody>
-        {items.map(item => (
-          <ExamTableRow key={item.id} item={item} />
-        ))}
-      </TableBody>
-    );
-  }, [items, isLoading]);
-
+export function ExamsTable({ items, isLoading = false }: ExamsTableProps) {
   return (
-    <Card className="m-0 p-0">
-      <Table className="overflow-hidden rounded-xl">
-        <TableHeaderRow />
-        {tableBody}
-      </Table>
-    </Card>
+    <AdminTable
+      columns={COLUMNS}
+      isLoading={isLoading}
+      isEmpty={!items.length}
+      emptyText="일치하는 시험이 없어요."
+    >
+      {items.map(item => (
+        <ExamTableRow key={item.id} item={item} />
+      ))}
+    </AdminTable>
   );
 }

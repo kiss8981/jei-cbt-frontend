@@ -210,7 +210,7 @@ export function ImportUpload() {
       <ImportPageHeader
         back
         title="문제지 가져오기"
-        description="문제지와 정답지를 올리면 AI가 검토할 문항 초안을 준비합니다."
+        description="문제지와 정답지 파일을 올리면 AI가 문제를 찾아 줘요. 찾은 문제는 확인한 뒤에 등록해요."
       />
       <AiStatusBanner />
       <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_17rem]">

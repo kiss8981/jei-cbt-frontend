@@ -13,6 +13,7 @@ import {
   updateAdminNotice,
 } from "@/app/admin/_hooks/apis/useNotices";
 import { toast } from "sonner";
+import { AdminPageHeader } from "@/app/admin/_components/AdminPage";
 
 export function NoticeForm({ noticeId }: { noticeId?: number }) {
   const router = useRouter();
@@ -32,13 +33,13 @@ export function NoticeForm({ noticeId }: { noticeId?: number }) {
         setAssetIds(notice.assets.map(asset => asset.id));
         setIsPublished(notice.isPublished);
       })
-      .catch(() => toast.error("게시글을 불러오지 못했습니다."))
+      .catch(() => toast.error("게시글을 불러오지 못했어요."))
       .finally(() => setIsLoading(false));
   }, [noticeId]);
 
   const save = async () => {
     if (!title.trim()) {
-      toast.error("제목을 입력해주세요.");
+      toast.error("제목을 써 주세요.");
       return;
     }
     setIsSaving(true);
@@ -48,11 +49,11 @@ export function NoticeForm({ noticeId }: { noticeId?: number }) {
       };
       if (noticeId) await updateAdminNotice(noticeId, payload);
       else await createAdminNotice(payload);
-      toast.success("게시글이 저장되었습니다.");
+      toast.success("게시글을 저장했어요.");
       router.push("/admin/notices");
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "저장에 실패했습니다.");
+      toast.error(error instanceof Error ? error.message : "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.");
     } finally {
       setIsSaving(false);
     }
@@ -61,26 +62,26 @@ export function NoticeForm({ noticeId }: { noticeId?: number }) {
   if (isLoading) return <div className="h-96 animate-pulse rounded-xl bg-muted" />;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{noticeId ? "게시글 수정" : "게시글 작성"}</h1>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={() => router.push("/admin/notices")} disabled={isSaving}>취소</Button>
-          <Button type="button" onClick={save} disabled={isSaving}>{isSaving ? "저장 중..." : "저장"}</Button>
-        </div>
-      </div>
+    <div className="flex w-full max-w-5xl flex-col gap-6">
+      <AdminPageHeader
+        title={noticeId ? "게시글 고치기" : "게시글 쓰기"}
+        back={{ href: "/admin/notices", label: "게시글 목록" }}
+      >
+        <Button type="button" variant="outline" onClick={() => router.push("/admin/notices")} disabled={isSaving}>취소</Button>
+        <Button type="button" onClick={save} disabled={isSaving}>{isSaving ? "저장하는 중…" : "저장"}</Button>
+      </AdminPageHeader>
       <div className="space-y-2">
         <Label htmlFor="notice-title">제목</Label>
-        <Input id="notice-title" maxLength={200} value={title} onChange={event => setTitle(event.target.value)} placeholder="게시글 제목을 입력하세요." />
+        <Input id="notice-title" maxLength={200} value={title} onChange={event => setTitle(event.target.value)} placeholder="게시글 제목을 써 주세요." />
       </div>
-      <div className="flex items-center justify-between rounded-xl border p-4">
-        <div><div className="font-medium">게시글 공개</div><div className="text-sm text-muted-foreground">공개된 글만 학생 게시판에 표시됩니다.</div></div>
-        <Switch checked={isPublished} onCheckedChange={setIsPublished} />
+      <div className="flex items-center justify-between gap-4 rounded-xl border p-4">
+        <div><Label htmlFor="notice-visible" className="text-base font-medium">학생에게 보이기</Label><div className="mt-1 text-sm text-muted-foreground">켜 두면 학생 게시판에 보이고, 끄면 숨겨져요.</div></div>
+        <Switch id="notice-visible" checked={isPublished} onCheckedChange={setIsPublished} />
       </div>
       <div className="space-y-2">
-        <Label>본문 및 첨부파일</Label>
+        <Label>본문과 첨부 파일</Label>
         <NoticeEditor content={contentHtml} onChange={(html, ids) => { setContentHtml(html); setAssetIds(ids); }} />
-        <p className="text-xs text-muted-foreground">파일당 최대 50MB, 게시글당 최대 10개까지 첨부할 수 있습니다.</p>
+        <p className="text-xs text-muted-foreground">파일 하나에 50MB까지, 게시글 하나에 10개까지 붙일 수 있어요.</p>
       </div>
     </div>
   );

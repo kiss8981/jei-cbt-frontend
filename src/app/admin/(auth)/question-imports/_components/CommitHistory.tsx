@@ -44,7 +44,7 @@ export function CommitHistory({
             {new Date(commit.createdAt).toLocaleString("ko-KR")}
           </summary>
           <p className="pt-2 text-xs text-muted-foreground">
-            아래 번호는 문제 관리 목록의 No예요.
+            아래 번호는 문제 목록의 번호예요.
           </p>
           <ul className="flex flex-wrap gap-3 pt-1">
             {commit.result.questionIds.map((id) => (

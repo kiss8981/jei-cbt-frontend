@@ -33,7 +33,7 @@ export function QuestionBulkDelete({ selected, onDeleted, onClear }: {
     finally { pending.current = false; setBusy(false); }
   };
   return <>
-    {(selected.length > 0 || message) && <div className="mb-3 flex flex-wrap items-center gap-2">
+    {(selected.length > 0 || message) && <div className="flex flex-wrap items-center gap-2">
       {selected.length > 0 && <>
         <span className="text-sm">{selected.length}개 골랐어요 (한 번에 500개까지)</span>
         <Button variant="outline" className="text-destructive hover:text-destructive" disabled={busy} onClick={() => { setError(""); setMessage(""); setOpen(true); }}>고른 문제 삭제</Button>

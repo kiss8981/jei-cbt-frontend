@@ -2,17 +2,25 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  Files,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FilterField } from "@/components/ui/filterField";
+import { Pagination } from "@/components/ui/pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@/components/ui/table";
 import {
   runningImportStates,
   useQuestionImportJobs,
@@ -27,6 +35,17 @@ import {
   type JobStatus,
 } from "@/lib/http/apis/dtos/admin/question-import/question-import";
 import { cn } from "@/lib/utils";
+import {
+  AdminListBody,
+  AdminListSummary,
+  listCountText,
+} from "@/app/admin/_components/AdminPage";
+import {
+  AdminTable,
+  adminCellClass,
+  adminRowClass,
+  type AdminColumn,
+} from "@/app/admin/_components/AdminTable";
 import { AiStatusBanner } from "./AiStatusBanner";
 import { useImportConfirm } from "./useImportConfirm";
 import {
@@ -37,6 +56,20 @@ import {
 } from "./ImportPage";
 
 const pageSize = 20;
+const ALL = "ALL";
+
+const COLUMNS: readonly AdminColumn[] = [
+  { key: "file", header: "문제지 파일" },
+  { key: "status", header: "상태", className: "w-56" },
+  { key: "found", header: "찾은 문제", className: "w-24" },
+  { key: "unsupported", header: "등록 불가", className: "w-24" },
+  { key: "registered", header: "등록한 문제", className: "w-28" },
+  { key: "expires", header: "보관 기한", className: "w-32" },
+  { key: "manage", header: "관리", className: "w-44" },
+];
+
+const countText = (count: number | null | undefined) =>
+  count == null ? "—" : `${count.toLocaleString("ko-KR")}개`;
 
 function JobRow({
   job,
@@ -48,89 +81,69 @@ function JobRow({
   const active = runningImportStates.includes(job.status);
   const canRemove =
     job.status !== "COMPLETED" && !job.stats?.registered && !active;
-  const action = job.status === "REVIEW_READY" ? "검토하기" : "상세 보기";
+  const action = job.status === "REVIEW_READY" ? "검토하기" : "열기";
 
   return (
-    <li className="grid min-w-0 gap-4 px-4 py-5 sm:px-6 @min-[31rem]/jobs:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @min-[58rem]/jobs:grid-cols-[minmax(0,1.7fr)_minmax(0,.8fr)_minmax(0,1.1fr)_minmax(0,.7fr)_9.5rem] @min-[58rem]/jobs:items-center">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-700 dark:border-border dark:text-slate-300">
-          <FileText aria-hidden="true" className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <p className="[overflow-wrap:anywhere] text-sm leading-snug font-semibold">
-            {job.originalName}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {job.fileType} · {job.uploader ?? job.adminId}
-          </p>
-        </div>
-      </div>
-      <div className="min-w-0 space-y-1.5">
+    <TableRow className={adminRowClass}>
+      <TableCell className={adminCellClass(0, "whitespace-normal")}>
+        <p className="[overflow-wrap:anywhere] font-medium">
+          {job.originalName}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {job.fileType}
+          {job.uploader && ` · 올린 사람 ${job.uploader}`}
+        </p>
+      </TableCell>
+      <TableCell className={adminCellClass(1, "whitespace-normal")}>
         <ImportStatusBadge status={job.status} />
         {active && job.progress && (
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
             {job.progress.done}/{job.progress.total} ·{" "}
             <span className="[overflow-wrap:anywhere]">
               {job.progress.message}
             </span>
           </p>
         )}
-      </div>
-      <dl className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2 text-sm tabular-nums">
-        {[
-          ["추출", job.stats?.found],
-          ["등록 불가", job.stats?.unsupported],
-          ["등록", job.stats?.registered ?? 0],
-        ].map(([label, count]) => (
-          <div key={label} className="min-w-0">
-            <dt className="break-keep text-xs text-muted-foreground">
-              {label}
-            </dt>
-            <dd className="mt-0.5 font-semibold">{count ?? "—"}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-sm text-muted-foreground tabular-nums">
-        <span className="block text-xs">보관 만료</span>
+      </TableCell>
+      <TableCell className={adminCellClass(2, "tabular-nums")}>
+        {countText(job.stats?.found)}
+      </TableCell>
+      <TableCell className={adminCellClass(3, "tabular-nums")}>
+        {countText(job.stats?.unsupported)}
+      </TableCell>
+      <TableCell className={adminCellClass(4, "tabular-nums")}>
+        {countText(job.stats?.registered ?? 0)}
+      </TableCell>
+      <TableCell className={adminCellClass(5, "tabular-nums")}>
         <time dateTime={job.expiresAt}>
           {new Date(job.expiresAt).toLocaleDateString("ko-KR")}
         </time>
-      </p>
-      <div className="flex flex-wrap items-center gap-2 @min-[31rem]/jobs:col-span-2 @min-[58rem]/jobs:col-span-1 @min-[58rem]/jobs:justify-end">
-        <Button
-          variant="outline"
-          asChild
-          className="text-indigo-800 @min-[58rem]/jobs:min-w-26 dark:text-indigo-200"
-        >
-          <Link
-            href={`${importPath}/${job.id}`}
-            aria-label={`${job.originalName} ${action}`}
-          >
-            {action}
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
-        {canRemove && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={`${job.originalName} 삭제`}
-            title="작업 삭제"
-            className="text-muted-foreground hover:text-rose-800 dark:hover:text-rose-200"
-            onClick={() => remove(job)}
-          >
-            <Trash2 aria-hidden="true" />
+      </TableCell>
+      <TableCell className={adminCellClass(6)}>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link
+              href={`${importPath}/${job.id}`}
+              aria-label={`${job.originalName} ${action}`}
+            >
+              {action}
+            </Link>
           </Button>
-        )}
-        {!canRemove && (
-          <span
-            aria-hidden="true"
-            className="hidden size-9 @min-[58rem]/jobs:block"
-          />
-        )}
-      </div>
-    </li>
+          {canRemove && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              aria-label={`${job.originalName} 삭제`}
+              onClick={() => remove(job)}
+            >
+              삭제
+            </Button>
+          )}
+        </div>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -140,15 +153,16 @@ export function ImportJobsTable() {
   const [filter, setFilter] = useState<JobStatus>();
   const jobs = useQuestionImportJobs(page, mine, filter);
   const { confirm, dialog } = useImportConfirm();
-  const total = jobs.data?.totalCount;
+  const total = jobs.data?.totalCount ?? 0;
+  const items = jobs.data?.items ?? [];
   const filtered = mine || Boolean(filter);
 
   async function remove(job: ImportJob) {
     if (
       !(await confirm({
-        title: "가져오기 작업을 삭제할까요?",
-        detail: `‘${job.originalName}’의 분석과 검토 기록을 삭제합니다.`,
-        action: "삭제하기",
+        title: "이 가져오기를 삭제할까요?",
+        detail: `‘${job.originalName}’의 분석과 검토 기록이 사라져요.`,
+        action: "삭제",
         destructive: true,
       }))
     )
@@ -165,72 +179,96 @@ export function ImportJobsTable() {
     <ImportPage>
       <ImportPageHeader
         title="AI 문제 가져오기"
-        description="문제지를 분석하고, 검토한 문항을 문제 은행에 등록하세요."
+        description="문제지 파일을 올리면 AI가 문제를 찾아 줘요. 확인한 뒤 문제로 등록해요."
       >
-        <Button asChild size="lg" className="w-full sm:w-auto">
+        <Button asChild>
           <Link href={`${importPath}/new`}>
             <Plus aria-hidden="true" />
             새로 가져오기
           </Link>
         </Button>
       </ImportPageHeader>
+
       <AiStatusBanner />
-      <section
-        aria-labelledby="import-jobs-heading"
-        className={cn(importPanel, "@container/jobs")}
-      >
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-border">
-          <div className="flex items-baseline gap-2">
-            <h2 id="import-jobs-heading" className="text-lg font-semibold">
-              가져오기 작업
-            </h2>
-            {total !== undefined && (
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {total.toLocaleString("ko-KR")}건
-              </span>
-            )}
-          </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium">
-              <input
-                type="checkbox"
-                className="size-4 accent-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                checked={mine}
-                onChange={(event) => {
-                  setMine(event.target.checked);
+
+      <Card className="m-0 p-0">
+        <Table className="overflow-hidden rounded-xl">
+          <TableBody>
+            <TableRow>
+              <FilterField label="상태">
+                <Select
+                  value={filter ?? ALL}
+                  onValueChange={(value) => {
+                    setFilter(value === ALL ? undefined : (value as JobStatus));
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger
+                    aria-label="상태"
+                    className="w-full border-0 shadow-none"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>전체</SelectItem>
+                    {Object.entries(statusLabels).map(([code, label]) => (
+                      <SelectItem key={code} value={code}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FilterField>
+              <FilterField label="올린 사람" isLast>
+                <Select
+                  value={mine ? "MINE" : ALL}
+                  onValueChange={(value) => {
+                    setMine(value === "MINE");
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger
+                    aria-label="올린 사람"
+                    className="w-full border-0 shadow-none"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>전체</SelectItem>
+                    <SelectItem value="MINE">내가 올린 것만</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FilterField>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Card>
+
+      <AdminListBody>
+        <AdminListSummary
+          text={listCountText({
+            isLoading: jobs.isLoading,
+            error: jobs.error,
+            totalCount: total,
+            label: "가져온 문제지",
+            counter: "건",
+          })}
+          onReset={
+            filtered
+              ? () => {
+                  setMine(false);
+                  setFilter(undefined);
                   setPage(1);
-                }}
-              />
-              내 작업만
-            </label>
-            <select
-              aria-label="작업 상태"
-              className="min-h-10 max-w-full rounded-lg border border-slate-400 px-3 text-base focus-visible:outline-2 focus-visible:outline-indigo-600 sm:text-sm dark:border-slate-500"
-              value={filter ?? ""}
-              onChange={(event) => {
-                setFilter(
-                  (event.target.value || undefined) as JobStatus | undefined,
-                );
-                setPage(1);
-              }}
-            >
-              <option value="">모든 상태</option>
-              {Object.entries(statusLabels).map(([code, label]) => (
-                <option key={code} value={code}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </header>
+                }
+              : undefined
+          }
+        />
         {jobs.error ? (
           <div
             role="alert"
-            className="grid justify-items-start gap-3 p-5 sm:p-6"
+            className={cn(importPanel, "grid justify-items-start gap-3 p-5")}
           >
-            <p className="text-sm text-destructive">
-              작업 목록을 불러오지 못했습니다. {jobs.error.message}
-            </p>
+            <p className="text-sm text-destructive">{jobs.error.message}</p>
             <Button
               type="button"
               variant="outline"
@@ -239,70 +277,39 @@ export function ImportJobsTable() {
               다시 불러오기
             </Button>
           </div>
-        ) : jobs.isLoading ? (
-          <p
-            role="status"
-            className="p-8 text-center text-sm text-muted-foreground"
+        ) : (
+          <AdminTable
+            columns={COLUMNS}
+            isLoading={jobs.isLoading}
+            isEmpty={!items.length}
+            emptyText={
+              filtered
+                ? "조건에 맞는 문제지가 없어요."
+                : "아직 가져온 문제지가 없어요. [새로 가져오기]를 눌러 한글(HWPX)·PDF 문제지를 올려 보세요."
+            }
           >
-            가져오기 작업을 불러오는 중입니다.
-          </p>
-        ) : jobs.data?.items.length ? (
-          <ul
-            role="list"
-            className="divide-y divide-slate-200 dark:divide-border"
-          >
-            {jobs.data.items.map((job) => (
+            {items.map((job) => (
               <JobRow
                 key={job.id}
                 job={job}
                 remove={(selected) => void remove(selected)}
               />
             ))}
-          </ul>
-        ) : (
-          <div className="grid justify-items-center gap-3 px-5 py-12 text-center sm:py-16">
-            <span className="grid size-12 place-items-center rounded-xl border border-indigo-200 text-indigo-800 dark:border-indigo-700 dark:text-indigo-200">
-              <Files aria-hidden="true" className="size-6" />
-            </span>
-            <p className="font-semibold">
-              {filtered
-                ? "조건에 맞는 작업이 없어요"
-                : "아직 가져온 문제지가 없어요"}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {filtered
-                ? "필터를 바꿔 다시 찾아보세요."
-                : "새로 가져오기를 눌러 HWPX 또는 PDF 문제지를 올려보세요."}
-            </p>
-          </div>
+          </AdminTable>
         )}
-        {total !== undefined && (total > pageSize || page > 1) && (
-          <nav
-            className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 px-4 py-3 text-sm tabular-nums sm:px-6 dark:border-border"
-            aria-label="작업 목록 페이지"
-          >
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              <ChevronLeft aria-hidden="true" /> 이전
-            </Button>
-            <span>
-              {page} / {Math.max(1, Math.ceil(total / pageSize))}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page * pageSize >= total}
-              onClick={() => setPage(page + 1)}
-            >
-              다음 <ChevronRight aria-hidden="true" />
-            </Button>
-          </nav>
-        )}
-      </section>
+      </AdminListBody>
+
+      <Pagination
+        totalCount={total}
+        isLoading={jobs.isLoading}
+        showPageSizeSelector={false}
+        useStore={() => ({
+          page,
+          pageSize,
+          setPage,
+          setPageSize: () => undefined,
+        })}
+      />
       {dialog}
     </ImportPage>
   );

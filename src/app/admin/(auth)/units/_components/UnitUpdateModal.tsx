@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -33,63 +34,85 @@ export function UnitUpdateModal({
   onSubmit: () => void;
   isLoading: boolean;
 }) {
+  const fieldId = `unit-${unit?.id ?? "edit"}`;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>능력단위 수정</DialogTitle>
+          <DialogTitle>능력단위 고치기</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
-          <Input
-            type="text"
-            value={unit?.name ?? ""}
-            onChange={(e) =>
-              onChangeUnit((prev) =>
-                prev ? { ...prev, name: e.target.value } : prev
-              )
-            }
-            placeholder="능력단위명"
-          />
+          <div className="grid gap-2">
+            <Label htmlFor={`${fieldId}-name`}>능력단위 이름</Label>
+            <Input
+              id={`${fieldId}-name`}
+              type="text"
+              value={unit?.name ?? ""}
+              onChange={(e) =>
+                onChangeUnit((prev) =>
+                  prev ? { ...prev, name: e.target.value } : prev
+                )
+              }
+              placeholder="예: 의사소통 국어"
+            />
+          </div>
 
-          <ExamMultiSelect
-            initialValue={unit?.examIds.map((examId) => examId.toString()) ?? []}
-            selectedExams={unit?.exams ?? []}
-            onExamChange={(examIds) =>
-              onChangeUnit((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      examIds: examIds.map((examId) => Number(examId)),
-                      exams: prev.exams.filter((exam) =>
-                        examIds.includes(exam.id.toString())
-                      ),
-                    }
-                  : prev
-              )
-            }
-          />
+          <div className="grid gap-2">
+            <Label>이 능력단위를 쓰는 시험</Label>
+            <ExamMultiSelect
+              initialValue={
+                unit?.examIds.map((examId) => examId.toString()) ?? []
+              }
+              selectedExams={unit?.exams ?? []}
+              onExamChange={(examIds) =>
+                onChangeUnit((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        examIds: examIds.map((examId) => Number(examId)),
+                        exams: prev.exams.filter((exam) =>
+                          examIds.includes(exam.id.toString())
+                        ),
+                      }
+                    : prev
+                )
+              }
+            />
+          </div>
 
-          <Select
-            value={unit?.isDisplayed ? "ACTIVE" : "INACTIVE"}
-            onValueChange={(value) =>
-              onChangeUnit((prev) =>
-                prev ? { ...prev, isDisplayed: value === "ACTIVE" } : prev
-              )
-            }
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="상태 선택" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ACTIVE">표시</SelectItem>
-              <SelectItem value="INACTIVE">숨김</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="grid gap-2">
+            <Label htmlFor={`${fieldId}-visible`}>학생 화면</Label>
+            <Select
+              value={unit?.isDisplayed ? "ACTIVE" : "INACTIVE"}
+              onValueChange={(value) =>
+                onChangeUnit((prev) =>
+                  prev ? { ...prev, isDisplayed: value === "ACTIVE" } : prev
+                )
+              }
+            >
+              <SelectTrigger id={`${fieldId}-visible`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">보임 (학생이 고를 수 있어요)</SelectItem>
+                <SelectItem value="INACTIVE">숨김 (학생에게 안 보여요)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-3">
-          <Button onClick={onSubmit} variant="outline" disabled={isLoading}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={isLoading}
+          >
+            취소
+          </Button>
+          <Button type="button" onClick={onSubmit} disabled={isLoading}>
             {isLoading ? <Spinner /> : "저장"}
           </Button>
         </DialogFooter>

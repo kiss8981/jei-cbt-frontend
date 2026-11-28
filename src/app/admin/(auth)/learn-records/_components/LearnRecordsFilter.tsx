@@ -53,7 +53,7 @@ export function LearnRecordsFilter() {
               <FilterField label="검색">
                 <Input
                   type="text"
-                  placeholder="유저 이름"
+                  placeholder="학생 이름"
                   className="border-0 shadow-none hover:bg-accent"
                   value={store.searchQuery}
                   onChange={handleSearchChange}

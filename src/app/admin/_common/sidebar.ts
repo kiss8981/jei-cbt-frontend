@@ -4,15 +4,15 @@ export const SidebarItems = {
       path: "/admin/exams",
       activePaths: ["/admin/exams"],
     },
-    "능력 단위": {
+    "능력단위 관리": {
       path: "/admin/units",
       activePaths: ["/admin/units"],
     },
-    "문제 AI 등록": {
+    "AI 문제 가져오기": {
       path: "/admin/question-imports",
       activePaths: ["/admin/question-imports"],
     },
-    "문제 조회": {
+    "문제 목록": {
       path: "/admin/questions",
       activePaths: ["/admin/questions"],
     },

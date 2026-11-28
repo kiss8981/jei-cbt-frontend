@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import useSWR, { mutate as invalidate } from "swr";
-import { Button } from "@/components/ui/button";
+import { AdminPageHeader } from "@/app/admin/_components/AdminPage";
 import { Spinner } from "@/components/ui/spinner";
 import type { QuestionGroupData } from "@/components/ui/question/QuestionGroupCard";
 import { useQuestion } from "@/app/admin/_hooks/apis/useQuestions";
@@ -55,24 +55,22 @@ export function QuestionSetView({ groupId, focusId }: { groupId: number; focusId
 
   const meta = [focus?.unitName, focus?.sourceLabel].filter(Boolean).join(" · ");
   return (
-    <div className="space-y-8 pb-24">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {setDisplayName(set.title, set.questions.length)}
-          </h1>
-          {meta && <p className="mt-1 text-muted-foreground">{meta}</p>}
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={async () => {
-            if (await guard.leaveEditing()) navigate("push", "/admin/questions");
-          }}
-        >
-          목록으로
-        </Button>
-      </div>
+    <div className="space-y-6 pb-24">
+      <AdminPageHeader
+        title={setDisplayName(set.title, set.questions.length)}
+        description={meta || undefined}
+        back={{
+          href: "/admin/questions",
+          label: "문제 목록",
+          // 고치던 내용이 있으면 나가기 전에 먼저 묻는다.
+          onClick: (event) => {
+            event.preventDefault();
+            void guard.leaveEditing().then((allowed) => {
+              if (allowed) navigate("push", "/admin/questions");
+            });
+          },
+        }}
+      />
 
       <QuestionGroupEditor
         group={set}

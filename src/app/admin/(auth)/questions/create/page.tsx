@@ -1,10 +1,11 @@
+import { AdminPage } from "@/app/admin/_components/AdminPage";
 import Question from "../[id]/_components/Question";
 
 const AdminCreateQuestionPage = () => {
   return (
-    <div className="flex flex-col px-8 py-4 gap-8">
+    <AdminPage>
       <Question />
-    </div>
+    </AdminPage>
   );
 };
 

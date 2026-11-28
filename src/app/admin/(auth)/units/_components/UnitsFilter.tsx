@@ -53,7 +53,7 @@ export function UnitsFilter() {
               <FilterField label="검색">
                 <Input
                   type="text"
-                  placeholder="능력 단위명"
+                  placeholder="능력단위 이름"
                   className="border-0 shadow-none hover:bg-accent"
                   value={store.searchQuery}
                   onChange={handleSearchChange}

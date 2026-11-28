@@ -47,6 +47,7 @@ import {
 } from "@/app/admin/_hooks/apis/useQuestions";
 import { useUnits } from "@/app/admin/_hooks/apis/useUnits";
 import { PhotoDialog } from "@/app/admin/_components/PhotoDialog";
+import { AdminBack } from "@/app/admin/_components/AdminPage";
 import UnsavedChangesBar from "@/app/admin/_components/UnsavedChangesBar";
 
 // Types
@@ -425,25 +426,31 @@ const Question = ({
       </p>}
       {!embedded && question.group && <QuestionGroupEditor group={question.group} onSaved={refetch} />}
       {/* 헤더 */}
+      {!embedded && (
+        // 다른 화면처럼 돌아가는 길과 제목 사이를 좁게 둔다.
+        <div className="-mb-3">
+          <AdminBack href="/admin/questions" label="문제 목록" />
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {isCreate ? "문제 등록" : embedded ? "문제 고치기" : "문제 수정"}
+          <h1 className="text-2xl leading-tight font-bold tracking-tight">
+            {isCreate ? "문제 등록" : "문제 고치기"}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             {question.type === QuestionType.INTERVIEW &&
-              "면접 질문과 모범 답안을 관리합니다."}
+              "면접 질문과 모범 답안을 써요."}
             {question.type === QuestionType.MULTIPLE_SHORT_ANSWER &&
-              "빈칸 채우기 문제의 질문과 정답을 관리합니다."}
+              "빈칸 채우기 문제의 질문과 정답을 써요."}
             {(question.type === QuestionType.MULTIPLE_CHOICE ||
               question.type === QuestionType.MULTIPLE_CHOICE_INPUT) &&
-              "선다형 문제의 보기와 정답을 관리합니다."}
+              "고르는 문제의 보기와 정답을 써요."}
             {question.type === QuestionType.TRUE_FALSE &&
-              "진위형(O/X) 문제의 정답을 설정합니다."}
+              "O/X 문제의 정답을 골라요."}
             {question.type === QuestionType.MATCHING &&
-              "연결형 문제의 보기 쌍을 관리합니다."}
+              "연결하는 문제의 짝을 써요."}
             {question.type === QuestionType.SHORT_ANSWER &&
-              "등록한 정답 중 하나와 일치하면 정답으로 인정됩니다. 괄호·영어·띄어쓰기는 입력한 내용대로 비교합니다."}
+              "등록한 정답 중 하나와 같으면 정답이에요. 괄호·영어·띄어쓰기는 쓴 그대로 비교해요."}
           </p>
         </div>
         {embedded && (
