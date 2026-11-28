@@ -96,7 +96,7 @@ export function StructureMenu({
   const places = [
     { key: "question", label: "문제 그림", assets: item.draft.photoAssetIds },
     ...(item.group && !item.group.liveVersion
-      ? [{ key: "group", label: "묶음 공통 그림", assets: item.group.assetIds }]
+      ? [{ key: "group", label: "세트에서 함께 보는 그림", assets: item.group.assetIds }]
       : []),
     ...item.draft.answers.map((answer, i) => ({
       key: `choice:${i + 1}`,
@@ -144,17 +144,17 @@ export function StructureMenu({
       ? `이 문제와 바로 다음 ${candidate.sourceNumber}번 문제를 합쳐요. 합친 뒤 정답을 다시 확인해야 해요.`
       : current.isLoading || next.isLoading
         ? "다음 문제를 찾고 있어요."
-        : "같은 구간과 묶음에 있는 다음 문제와 합칠 수 있어요.",
-    group: "공통 자료가 있는 묶음에 넣거나 새 묶음을 만들 수 있어요.",
-    ungroup: "이 문제를 묶음에서 빼서 따로 보여 줘요.",
+        : "문서의 같은 부분, 같은 세트에 있는 다음 문제와 합칠 수 있어요.",
+    group: "함께 보는 지문·그림이 있는 세트에 넣거나 새 세트를 만들 수 있어요.",
+    ungroup: "이 문제를 세트에서 빼서 따로 보여 줘요.",
     move: "옮길 그림과 새 위치를 골라 주세요.",
-    support: "문제의 등록 가능 여부를 바꾸고 다시 확인해요.",
-    revert: "직접 고친 내용을 지우고 AI가 처음 만든 초안으로 돌려요.",
+    support: "이 문제를 등록할 수 있는지 없는지를 바꾸고 다시 확인해요.",
+    revert: "직접 고친 내용을 지우고 AI가 처음 읽은 내용으로 돌려요.",
   };
   const titles = {
     merge: "다음 문제와 합치기",
-    group: "묶음 문제에 넣기",
-    ungroup: "묶음 문제에서 빼기",
+    group: "세트에 넣기",
+    ungroup: "세트에서 빼기",
     move: "그림 위치 바꾸기",
     support:
       item.support === "SUPPORTED"
@@ -215,28 +215,28 @@ export function StructureMenu({
             {mode === "group" && (
               <div className="space-y-2">
                 <label className="grid gap-1 text-sm">
-                  묶음 고르기
+                  세트 고르기
                   <select
                     className={selectStyle}
                     value={groupId}
                     onChange={(event) => setGroupId(event.target.value)}
                   >
-                    <option value="">새 묶음</option>
+                    <option value="">새 세트 만들기</option>
                     {groups.map((group, i) => (
                       <option key={group.id} value={group.id}>
                         {group.title ||
                           group.members
                             ?.map((member) => `${member.sourceNumber}번`)
                             .join(", ") ||
-                          `${i + 1}번째 묶음`}
+                          `${i + 1}번째 세트`}
                       </option>
                     ))}
                   </select>
                 </label>
                 {!groupId && (
                   <Input
-                    aria-label="새 묶음 제목"
-                    placeholder="새 묶음 제목"
+                    aria-label="새 세트 이름표"
+                    placeholder="새 세트 이름표"
                     value={title}
                     maxLength={255}
                     onChange={(event) => setTitle(event.target.value)}
@@ -348,12 +348,12 @@ export function StructureMenu({
                     )
                   }
                 >
-                  묶음에 넣기
+                  세트에 넣기
                 </Button>
               )}
               {mode === "ungroup" && (
                 <Button disabled={busy} onClick={() => void run("UNSET_GROUP")}>
-                  묶음에서 빼기
+                  세트에서 빼기
                 </Button>
               )}
               {mode === "support" && (

@@ -58,7 +58,7 @@ export function ItemListSheet({
         <SheetHeader>
           <SheetTitle>문제 목록</SheetTitle>
           <SheetDescription>
-            {bucketLabels[bucket]} 묶음에서 번호나 문제 글을 검색하세요.
+            {bucketLabels[bucket]} 묶음에서 번호나 문제 글로 찾아보세요.
           </SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-5">
@@ -153,7 +153,7 @@ export function ItemListSheet({
           {bucket === "skipped" && (
             <details className="rounded-lg border p-3">
               <summary className="cursor-pointer text-sm font-semibold">
-                등록할 수 없는 문제 목록 내보내기
+                등록할 수 없는 문제 목록 내려받기
               </summary>
               <div className="mt-3">
                 <UnsupportedTable jobId={jobId} onSelect={onPick} />

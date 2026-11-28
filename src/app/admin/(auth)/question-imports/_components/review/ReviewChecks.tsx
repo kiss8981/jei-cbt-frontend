@@ -16,7 +16,7 @@ function UnitSelect({
   const { units } = useUnits({ page: 1, limit: 1000 });
   return (
     <select
-      aria-label="과목 선택"
+      aria-label="능력단위 고르기"
       value=""
       className="min-h-8 max-w-full rounded border px-2 text-sm"
       disabled={disabled}
@@ -24,7 +24,7 @@ function UnitSelect({
         if (event.target.value) assign(Number(event.target.value));
       }}
     >
-      <option value="">과목 선택</option>
+      <option value="">능력단위 고르기</option>
       {units.map((unit) => (
         <option value={unit.id} key={unit.id}>
           {unit.name}

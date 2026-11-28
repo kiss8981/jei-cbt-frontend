@@ -46,15 +46,24 @@ import {
   importPanel,
 } from "./ImportPage";
 import { ImportStepper } from "./ImportStepper";
+import {
+  friendlyImportMessage,
+  importStageText,
+  importStages,
+} from "@/lib/http/apis/admin/question-import-messages";
 
-const steps = [
-  { code: "EXTRACT", label: "원문 읽기", icon: FileText },
-  { code: "OUTLINE", label: "구조 파악", icon: ListTree },
-  { code: "SEGMENT", label: "문항 분리", icon: ScanText },
-  { code: "ANSWERS", label: "정답 대조", icon: ListChecks },
-  { code: "CONVERT", label: "문항 유형 맞추기", icon: Shapes },
-  { code: "MATCH", label: "유사 문제 검색", icon: FileSearch },
-];
+const stepIcons = {
+  EXTRACT: FileText,
+  OUTLINE: ListTree,
+  SEGMENT: ScanText,
+  ANSWERS: ListChecks,
+  CONVERT: Shapes,
+  MATCH: FileSearch,
+};
+const steps = importStages.map((stage) => ({
+  ...stage,
+  icon: stepIcons[stage.code],
+}));
 
 export function ImportProgress({ id }: { id: number }) {
   const { data: job, error, mutate, isLoading } = useQuestionImport(id);
@@ -68,7 +77,7 @@ export function ImportProgress({ id }: { id: number }) {
       action === "cancel" &&
       !(await confirm({
         title: "분석을 취소할까요?",
-        detail: "진행 중인 분석을 멈춥니다.",
+        detail: "진행 중인 분석을 멈춰요.",
         action: "분석 취소",
         destructive: true,
       }))
@@ -89,7 +98,7 @@ export function ImportProgress({ id }: { id: number }) {
         !(await confirm({
           title: "이 가져오기를 끝낼까요?",
           detail:
-            "아직 등록하지 않은 문제는 문제 은행에 들어가지 않아요. 이미 등록한 문제와 등록 내역은 그대로 보여요.",
+            "아직 등록하지 않은 문제는 문제 목록에 들어가지 않아요. 이미 등록한 문제와 등록 내역은 그대로 보여요.",
           action: finishLabel,
         }))
       )
@@ -131,7 +140,7 @@ export function ImportProgress({ id }: { id: number }) {
               }
             : undefined
         }
-        title={job?.originalName ?? "가져오기 작업"}
+        title={job?.originalName ?? "가져오기"}
         description={
           job?.answerFileName ? `정답지 · ${job.answerFileName}` : undefined
         }
@@ -146,7 +155,7 @@ export function ImportProgress({ id }: { id: number }) {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label="가져오기 작업 더보기"
+                    aria-label="이 가져오기로 할 수 있는 일 더 보기"
                   >
                     <MoreHorizontal aria-hidden="true" />
                   </Button>
@@ -171,7 +180,7 @@ export function ImportProgress({ id }: { id: number }) {
           className={cn(importPanel, "grid justify-items-start gap-3 p-5")}
         >
           <p className="text-sm text-destructive">
-            작업을 불러오지 못했습니다. {error.message}
+            가져오기를 불러오지 못했어요. {error.message}
           </p>
           <Button
             variant="outline"
@@ -186,12 +195,12 @@ export function ImportProgress({ id }: { id: number }) {
           role="status"
           className={cn(importPanel, "p-6 text-sm text-muted-foreground")}
         >
-          작업을 불러오는 중입니다.
+          불러오는 중이에요…
         </p>
       )}
       {!job && !isLoading && !error && (
         <p className={cn(importPanel, "p-6 text-sm")}>
-          가져오기 작업을 찾을 수 없습니다. 목록에서 작업을 다시 선택해 주세요.
+          이 가져오기를 찾을 수 없어요. 가져오기 목록에서 다시 골라 주세요.
         </p>
       )}
       {job &&
@@ -273,7 +282,10 @@ export function ImportProgress({ id }: { id: number }) {
                     role="status"
                   >
                     <p className="text-sm font-medium">
-                      {job.progress.message}
+                      {importStageText(
+                        job.stage ?? job.progress.stage,
+                        job.progress.message,
+                      )}
                     </p>
                     <p className="text-sm font-semibold text-indigo-800 tabular-nums dark:text-indigo-200">
                       {job.progress.done} / {job.progress.total} 완료
@@ -289,13 +301,13 @@ export function ImportProgress({ id }: { id: number }) {
               )}
               {job.status === "CREATED" && (
                 <p className="text-sm text-muted-foreground">
-                  파일 업로드를 마쳤다면 분석을 시작하세요.
+                  파일을 다 올렸으면 [분석 시작]을 눌러 주세요.
                 </p>
               )}
               {job.status === "CANCELED" && (
                 <p className="text-sm text-muted-foreground">
-                  분석을 취소한 작업입니다. 새 분석은 가져오기 목록에서 시작할
-                  수 있습니다.
+                  분석을 취소했어요. 다시 하려면 가져오기 목록에서 [새로
+                  가져오기]를 눌러 주세요.
                 </p>
               )}
               {job.errorMessage && (
@@ -308,10 +320,10 @@ export function ImportProgress({ id }: { id: number }) {
                     className="mt-0.5 size-4 shrink-0"
                   />
                   <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
-                    <p>{job.errorMessage}</p>
+                    <p>{friendlyImportMessage(job.errorMessage)}</p>
                     {job.resumeAfter && (
                       <p>
-                        재개 예정{" "}
+                        다시 시작하는 때{" "}
                         <time dateTime={job.resumeAfter}>
                           {new Date(job.resumeAfter).toLocaleString("ko-KR")}
                         </time>
@@ -325,7 +337,7 @@ export function ImportProgress({ id }: { id: number }) {
               <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 p-4 sm:px-6 dark:border-border">
                 {running && (
                   <p className="text-sm text-muted-foreground">
-                    이 화면을 닫아도 서버에서 분석이 계속됩니다.
+                    이 화면을 닫아도 분석은 계속돼요. 나중에 다시 열어 보세요.
                   </p>
                 )}
                 <div className="ms-auto flex flex-wrap items-center gap-2">
@@ -345,7 +357,7 @@ export function ImportProgress({ id }: { id: number }) {
                   )}
                   {job.status === "CREATED" && (
                     <Button disabled={busy} onClick={() => void act("start")}>
-                      <Play aria-hidden="true" /> 업로드 확인 후 분석
+                      <Play aria-hidden="true" /> 분석 시작
                     </Button>
                   )}
                 </div>

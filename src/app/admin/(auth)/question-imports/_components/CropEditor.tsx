@@ -160,7 +160,7 @@ export function CropEditor({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button type="button" size="sm" variant="outline">
-          {original ? "범위 수정" : "PDF에서 자르기"}
+          {original ? "자를 곳 다시 고르기" : "PDF에서 자르기"}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] max-w-4xl overflow-auto">
@@ -248,7 +248,7 @@ export function CropEditor({
           disabled={busy || !selected || box[0] >= box[2] || box[1] >= box[3]}
           onClick={save}
         >
-          자른 그림 적용
+          자른 그림 넣기
         </Button>
       </DialogContent>
     </Dialog>

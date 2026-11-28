@@ -117,12 +117,12 @@ function FileField({
             id={`${id}-selected`}
             className="[overflow-wrap:anywhere] text-sm font-semibold"
           >
-            {file?.name ?? "파일 선택"}
+            {file?.name ?? "파일 고르기"}
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
             {file
-              ? `${new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }).format(file.size / 1024)} KB · 눌러서 변경`
-              : "HWPX 또는 PDF를 여기로 끌어 놓으세요."}
+              ? `${new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }).format(file.size / 1024)} KB · 눌러서 바꾸기`
+              : "한글(HWPX)이나 PDF 파일을 여기로 끌어다 놓아도 돼요."}
           </p>
         </div>
       </div>
@@ -142,7 +142,7 @@ function FileField({
           className="w-fit text-muted-foreground"
         >
           <X aria-hidden="true" />
-          {title} 제거
+          {title} 빼기
         </Button>
       )}
     </div>
@@ -180,8 +180,8 @@ export function ImportUpload() {
         job.duplicateOfJobId &&
         !(await confirm({
           title: "이미 가져온 파일이에요",
-          detail: "같은 파일로 새 가져오기 작업을 시작할까요?",
-          action: "계속하기",
+          detail: "같은 파일을 한 번 더 가져올까요?",
+          action: "한 번 더 가져오기",
         }))
       ) {
         await importMutate(`${importPath}/${job.jobId}`, "delete");
@@ -219,12 +219,12 @@ export function ImportUpload() {
           className={cn(importPanel, "@container/upload")}
         >
           <section className="grid gap-5 p-4 sm:p-6">
-            <h2 className="text-lg font-semibold">파일 업로드</h2>
+            <h2 className="text-lg font-semibold">파일 올리기</h2>
             <div className="grid min-w-0 items-start gap-5 @min-[32rem]/upload:grid-cols-2">
               <FileField
                 id="question-file"
                 title="문제지"
-                detail="분석할 문항이 들어 있는 파일"
+                detail="문제가 들어 있는 파일이에요."
                 required
                 file={question}
                 select={setQuestion}
@@ -232,8 +232,8 @@ export function ImportUpload() {
               />
               <FileField
                 id="answer-file"
-                title="별도 정답지"
-                detail="정답이 다른 파일에 있을 때 추가하세요."
+                title="정답지"
+                detail="정답이 다른 파일에 따로 있을 때만 올려 주세요."
                 file={answer}
                 select={setAnswer}
                 disabled={busy}
@@ -254,7 +254,7 @@ export function ImportUpload() {
                 onChange={(event) => setUnit(event.target.value)}
                 className="min-h-10 w-full min-w-0 max-w-sm rounded-lg border border-slate-400 px-3 text-base focus-visible:outline-2 focus-visible:outline-indigo-600 sm:text-sm dark:border-slate-500"
               >
-                <option value="">검토 단계에서 지정</option>
+                <option value="">나중에 고를게요</option>
                 {units.map((item) => (
                   <option value={item.id} key={item.id}>
                     {item.name}
@@ -269,7 +269,7 @@ export function ImportUpload() {
                 className="h-2 w-full accent-indigo-700"
                 value={progress}
                 max={100}
-                aria-label="파일 업로드 진행률"
+                aria-label="파일을 올린 정도"
               />
             )}
             {error && (
@@ -289,12 +289,12 @@ export function ImportUpload() {
                 className="w-fit text-sm underline underline-offset-4"
                 href={`${importPath}/${created}`}
               >
-                생성된 작업 보기
+                방금 만든 가져오기 열기
               </Link>
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                승인한 문항만 문제 은행에 등록됩니다.
+                확인을 마친 문제만 문제 목록에 등록돼요.
               </p>
               <Button
                 type="submit"
@@ -302,7 +302,7 @@ export function ImportUpload() {
                 className="w-full sm:w-auto"
                 disabled={!ai?.available || !question || busy}
               >
-                {busy ? `업로드 중 ${progress}%` : "업로드하고 분석 시작"}
+                {busy ? `올리는 중 ${progress}%` : "올리고 분석 시작"}
                 {!busy && <ArrowRight aria-hidden="true" />}
               </Button>
             </div>
@@ -313,14 +313,14 @@ export function ImportUpload() {
           aria-labelledby="upload-guide-heading"
         >
           <h2 id="upload-guide-heading" className="font-semibold">
-            업로드 전에 확인
+            올리기 전에 확인해 주세요
           </h2>
           <div className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
             <Info
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0 text-indigo-700 dark:text-indigo-300"
             />
-            <p>구버전 HWP는 한글에서 HWPX로 다시 저장해 주세요.</p>
+            <p>옛날 한글(HWP) 파일은 한글에서 HWPX로 다시 저장해 주세요.</p>
           </div>
           <div className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
             <ClipboardCheck
@@ -328,8 +328,8 @@ export function ImportUpload() {
               className="mt-0.5 size-4 shrink-0 text-indigo-700 dark:text-indigo-300"
             />
             <p>
-              듣기와 특수 응답 문항은 분석 후 등록 불가 목록에서 확인할 수
-              있습니다.
+              듣기 문제처럼 등록할 수 없는 문제는 분석이 끝난 뒤 ‘등록할 수
+              없는 문제’ 목록에서 볼 수 있어요.
             </p>
           </div>
         </aside>

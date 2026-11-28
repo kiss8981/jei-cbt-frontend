@@ -7,6 +7,7 @@ import {
   UploadTarget,
 } from "../dtos/admin/question-import/question-import";
 import type { ReviewBucket } from "../dtos/admin/question-import/review";
+import { friendlyImportMessage } from "./question-import-messages";
 
 export const importPath = "/admin/question-imports";
 export function importItemPath(
@@ -30,7 +31,7 @@ function unwrap<T>(response: BaseResponse<T>): T {
   if (response.code !== 200)
     throw new ImportRequestError(
       response.code,
-      response.message || "요청을 처리하지 못했습니다.",
+      friendlyImportMessage(response.message),
     );
   return response.data;
 }

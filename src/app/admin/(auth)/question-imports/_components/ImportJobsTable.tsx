@@ -34,6 +34,7 @@ import {
   type ImportJob,
   type JobStatus,
 } from "@/lib/http/apis/dtos/admin/question-import/question-import";
+import { importStageText } from "@/lib/http/apis/admin/question-import-messages";
 import { cn } from "@/lib/utils";
 import {
   AdminListBody,
@@ -81,7 +82,7 @@ function JobRow({
   const active = runningImportStates.includes(job.status);
   const canRemove =
     job.status !== "COMPLETED" && !job.stats?.registered && !active;
-  const action = job.status === "REVIEW_READY" ? "검토하기" : "열기";
+  const action = job.status === "REVIEW_READY" ? "확인하기" : "열기";
 
   return (
     <TableRow className={adminRowClass}>
@@ -100,7 +101,7 @@ function JobRow({
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">
             {job.progress.done}/{job.progress.total} ·{" "}
             <span className="[overflow-wrap:anywhere]">
-              {job.progress.message}
+              {importStageText(job.progress.stage, job.progress.message)}
             </span>
           </p>
         )}
@@ -161,7 +162,7 @@ export function ImportJobsTable() {
     if (
       !(await confirm({
         title: "이 가져오기를 삭제할까요?",
-        detail: `‘${job.originalName}’의 분석과 검토 기록이 사라져요.`,
+        detail: `‘${job.originalName}’의 분석과 확인 기록이 사라져요.`,
         action: "삭제",
         destructive: true,
       }))

@@ -97,7 +97,7 @@ export function ItemEditor({
       setConfirm(false);
       onDirty(false);
       onSaved(next);
-      toast.success("초안을 저장했습니다.");
+      toast.success("고친 내용을 저장했어요.");
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -116,7 +116,7 @@ export function ItemEditor({
     <form
       className="space-y-3"
       onSubmit={form.handleSubmit(save, () =>
-        toast.error("입력한 문항을 확인해 주세요."),
+        toast.error("쓴 내용을 다시 확인해 주세요."),
       )}
     >
       <label className="block text-sm">
@@ -240,7 +240,7 @@ export function ItemEditor({
                         })
                       }
                     >
-                      그림 제거
+                      그림 빼기
                     </Button>
                   )}
                 </div>
@@ -262,7 +262,7 @@ export function ItemEditor({
                     size="sm"
                     onClick={() => remove(index)}
                   >
-                    제거
+                    빼기
                   </Button>
                 </div>
               )}
@@ -329,7 +329,7 @@ export function ItemEditor({
               size="sm"
               onClick={() => setPhotos(photoIds.filter((_, i) => i !== index))}
             >
-              그림 제거
+              그림 빼기
             </Button>
           </div>
         ))}
@@ -348,13 +348,13 @@ export function ItemEditor({
         />
       </div>
       <label className="block text-sm">
-        문제를 넣을 과목 (능력단위)
+        문제를 넣을 능력단위
         <select
           className="mt-1 block w-full rounded border bg-background p-2"
           value={unit}
           onChange={(event) => setUnit(event.target.value)}
         >
-          <option value="">연결한 과목 사용</option>
+          <option value="">앞에서 고른 능력단위 그대로</option>
           <option value="new">새 능력단위</option>
           {units.map((option) => (
             <option key={option.id} value={option.id}>
@@ -383,7 +383,7 @@ export function ItemEditor({
         type="submit"
         disabled={busy || (unit === "new" && !newName.trim())}
       >
-        저장하기
+        저장
       </Button>
     </form>
   );

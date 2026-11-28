@@ -65,7 +65,7 @@ export function ReviewTopBar({
       </div>
       {!!counts?.supportedTotal && (
         <progress
-          aria-label="등록할 수 있는 문제의 검토 진행률"
+          aria-label="등록할 수 있는 문제의 확인 진행률"
           className="h-1.5 w-full accent-indigo-700"
           value={counts.done}
           max={counts.supportedTotal}

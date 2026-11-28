@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { importPanel } from "./ImportPage";
 
 const steps = [
-  { label: "과목 연결", icon: Layers3 },
+  { label: "능력단위 고르기", icon: Layers3 },
   { label: "문제 확인·등록", icon: ClipboardCheck },
 ];
 
@@ -64,7 +64,7 @@ export function ImportStepper({
     <div className="grid min-w-0 gap-5">
       <nav
         className={cn(importPanel, "p-3 sm:p-4")}
-        aria-label="문항 검토 단계"
+        aria-label="문제 확인 단계"
       >
         <ol className="grid gap-2 sm:grid-cols-2">
           {steps.map(({ label, icon: Icon }, index) => (
@@ -88,7 +88,7 @@ export function ImportStepper({
         </ol>
         {unresolved && phase !== 2 && (
           <p className="mt-2 text-xs text-muted-foreground">
-            문제 확인을 시작하려면 먼저 과목을 골라 주세요.
+            문제 확인을 시작하려면 먼저 능력단위를 골라 주세요.
           </p>
         )}
       </nav>

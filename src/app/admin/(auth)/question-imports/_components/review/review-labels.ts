@@ -5,6 +5,10 @@ import type {
   ReviewBucket,
   ReviewStatus,
 } from "@/lib/http/apis/dtos/admin/question-import/review";
+import {
+  QuestionType,
+  typeText,
+} from "@/lib/http/apis/dtos/common/question-type.enum";
 
 export const reviewLabels: Record<ReviewStatus, string> = {
   PENDING: "확인 전",
@@ -54,7 +58,7 @@ export function unsupportedLabel(reason: string | null) {
 export const duplicateLabels: Record<ImportDuplicate["grade"], string> = {
   SAME_UNIT_EXACT: "똑같은 문제가 이미 등록되어 있어요.",
   ANSWER_MISMATCH: "같은 문제가 이미 있는데 정답이 달라요.",
-  OTHER_UNIT_EXACT: "다른 과목에 똑같은 문제가 있어요.",
+  OTHER_UNIT_EXACT: "다른 능력단위에 똑같은 문제가 있어요.",
   NEAR: "비슷한 문제가 이미 있어요.",
   HINT: "비교할 만한 문제가 있어요.",
 };
@@ -66,7 +70,7 @@ export const issueLabels: Record<string, string> = {
   ANSWER_UNCONFIRMED: "정답을 골라 주세요.",
   ANSWER_OUT_OF_RANGE: "정답이 보기와 맞지 않아요. 정답을 골라 주세요.",
   BLANK_MISMATCH: "빈칸 개수와 정답 개수가 맞지 않아요.",
-  UNIT_UNRESOLVED: "어느 과목(능력단위)에 넣을지 골라 주세요.",
+  UNIT_UNRESOLVED: "어느 능력단위에 넣을지 골라 주세요.",
   ASSET_MISSING: "그림을 불러오지 못했어요.",
   DUPLICATE_BLOCKED: duplicateLabels.SAME_UNIT_EXACT,
   TEXT_MISMATCH: "AI가 읽은 글이 원본과 조금 달라요. 원본과 비교해 주세요.",
@@ -91,14 +95,15 @@ export const issueLabels: Record<string, string> = {
     "AI가 고른 짝과 정답표가 달라 정답표대로 넣었어요. 확인해 주세요.",
 };
 
+/** 문제 종류 이름은 문제 목록·수정 화면과 같은 말을 쓴다. */
 export const questionTypeLabels = {
-  MULTIPLE_CHOICE: "객관식",
-  MULTIPLE_CHOICE_INPUT: "보기 입력형",
-  MATCHING: "연결형",
-  TRUE_FALSE: "OX",
-  SHORT_ANSWER: "단답형",
-  MULTIPLE_SHORT_ANSWER: "여러 칸 단답형",
-  INTERVIEW: "면접형",
+  MULTIPLE_CHOICE: typeText(QuestionType.MULTIPLE_CHOICE),
+  MULTIPLE_CHOICE_INPUT: typeText(QuestionType.MULTIPLE_CHOICE_INPUT),
+  MATCHING: typeText(QuestionType.MATCHING),
+  TRUE_FALSE: typeText(QuestionType.TRUE_FALSE),
+  SHORT_ANSWER: typeText(QuestionType.SHORT_ANSWER),
+  MULTIPLE_SHORT_ANSWER: typeText(QuestionType.MULTIPLE_SHORT_ANSWER),
+  INTERVIEW: typeText(QuestionType.INTERVIEW),
 };
 
 export function choiceMarker(index: number) {

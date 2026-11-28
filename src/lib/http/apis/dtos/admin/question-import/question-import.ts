@@ -1,17 +1,17 @@
 import type { ImportGroup } from "./review";
 
 export const statusLabels = {
-  CREATED: "업로드 전",
-  QUEUED: "분석 대기",
-  EXTRACTING: "원문 읽는 중",
-  ANALYZING: "문항 분석 중",
-  MATCHING: "유사 문제 검색",
-  REVIEW_READY: "검토 가능",
-  FAILED: "실패",
-  WAITING_AI: "AI 대기",
-  CANCELED: "취소",
-  EXPIRED: "만료",
-  COMPLETED: "종료",
+  CREATED: "파일 올리기 전",
+  QUEUED: "분석 기다리는 중",
+  EXTRACTING: "문서 읽는 중",
+  ANALYZING: "문제 찾는 중",
+  MATCHING: "비슷한 문제 찾는 중",
+  REVIEW_READY: "확인할 수 있어요",
+  FAILED: "분석 실패",
+  WAITING_AI: "AI 기다리는 중",
+  CANCELED: "취소함",
+  EXPIRED: "보관 기한 지남",
+  COMPLETED: "끝남",
 } as const;
 export type JobStatus = keyof typeof statusLabels;
 export interface AiStatus {

@@ -144,7 +144,7 @@ export function buildChecks(item: ImportItem): Check[] {
       tone: "block",
       title: choice
         ? "정답을 찾지 못했어요. 오른쪽에서 정답인 보기를 눌러 주세요."
-        : "정답을 찾지 못했어요. 정답을 입력해 주세요.",
+        : "정답을 찾지 못했어요. [고치기]를 눌러 정답을 써 주세요.",
       actions: choice ? [] : [edit],
     });
   }
@@ -204,7 +204,7 @@ export function buildChecks(item: ImportItem): Check[] {
               : issue.code === "CONVERT_PAIR_MISMATCH"
                 ? [answerSheet]
                 : issue.code === "UNIT_UNRESOLVED"
-                  ? [{ kind: "assignUnit", label: "과목 선택" }]
+                  ? [{ kind: "assignUnit", label: "능력단위 고르기" }]
                   : issue.code === "CHOICE_IMAGE_AMBIGUOUS"
                     ? [{ kind: "moveImage", label: "그림 위치 바꾸기" }]
                     : editIssues.has(issue.code)

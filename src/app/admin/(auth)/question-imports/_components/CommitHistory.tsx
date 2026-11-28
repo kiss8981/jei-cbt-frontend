@@ -30,7 +30,7 @@ export function CommitHistory({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-indigo-200"
           href={`/admin/questions?sourceImportJobId=${jobId}`}
         >
-          이 작업의 등록 문제 보기
+          이 가져오기로 등록한 문제 보기
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
@@ -57,7 +57,7 @@ export function CommitHistory({
           </ul>
           {!!commit.result.skippedItemIds.length && (
             <p>
-              이미 등록되어 건너뛴 문항 {commit.result.skippedItemIds.length}개
+              이미 등록되어 건너뛴 문제{commit.result.skippedItemIds.length}개
             </p>
           )}
         </details>

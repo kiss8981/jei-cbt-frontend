@@ -54,10 +54,10 @@ function UnitRow({
           {section.label}
         </p>
         <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-          {section.itemCount ?? 0}문항 ·{" "}
+          {section.itemCount ?? 0}문제 ·{" "}
           {section.unitId || section.newUnitName
-            ? "과목 연결 완료"
-            : "과목을 골라 주세요"}
+            ? "능력단위를 정했어요"
+            : "능력단위를 골라 주세요"}
         </p>
       </div>
       <div className="grid gap-2">
@@ -67,8 +67,8 @@ function UnitRow({
           onChange={(event) => setUnit(event.target.value)}
           className="min-h-10 w-full min-w-0 rounded-lg border border-slate-400 px-3 text-base focus-visible:outline-2 focus-visible:outline-indigo-600 sm:text-sm dark:border-slate-500"
         >
-          <option value="">선택</option>
-          <option value="new">새 능력단위</option>
+          <option value="">능력단위 고르기</option>
+          <option value="new">새 능력단위 만들기</option>
           {units.map((unit) => (
             <option value={unit.id} key={unit.id}>
               {unit.name}
@@ -77,7 +77,8 @@ function UnitRow({
         </select>
         {unit === "new" && (
           <Input
-            aria-label="새 단위명"
+            aria-label="새 능력단위 이름"
+            placeholder="새 능력단위 이름"
             value={name}
             maxLength={255}
             onChange={(event) => setName(event.target.value)}
@@ -106,7 +107,7 @@ function UnitRow({
           }
         }}
       >
-        과목 연결
+        이걸로 정하기
       </Button>
     </div>
   );
@@ -158,16 +159,16 @@ function GroupRow({
   return (
     <details className="space-y-2 rounded border p-3">
       <summary className="cursor-pointer font-medium">
-        {group.title || "공통 자료"} · {group.members?.length ?? 0}문항
+        {group.title || "세트"} · {group.members?.length ?? 0}문제
       </summary>
       <Input
-        aria-label="세트 제목"
+        aria-label="세트 이름표"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         disabled={Boolean(group.createdGroupId)}
       />
       <Textarea
-        aria-label="세트 공통 지문"
+        aria-label="함께 보는 지문"
         value={passage}
         onChange={(event) => setPassage(event.target.value)}
         disabled={Boolean(group.createdGroupId)}
@@ -177,7 +178,7 @@ function GroupRow({
           <SignedImage
             jobId={jobId}
             asset={{ id }}
-            label={`공통 그림 ${index + 1}`}
+            label={`함께 보는 그림 ${index + 1}`}
           />
           {!group.createdGroupId && (
             <Button
@@ -185,7 +186,7 @@ function GroupRow({
               variant="ghost"
               onClick={() => setAssets(assets.filter((asset) => asset !== id))}
             >
-              제거
+              그림 빼기
             </Button>
           )}
         </div>
@@ -204,7 +205,7 @@ function GroupRow({
             disabled={busy}
             onClick={() => save()}
           >
-            공통 자료 저장
+            지문과 그림 저장
           </Button>
         </div>
       )}
@@ -295,13 +296,13 @@ export function SectionUnitStep({
         questionSectionId: Number(questionSectionId),
       });
       await reload();
-      toast.success("정답표를 연결했습니다.");
+      toast.success("정답표를 연결했어요.");
     } catch (error) {
       toast.error((error as Error).message);
     }
   }
   return (
-    <section className="grid min-w-0 gap-5" aria-label="과목 연결">
+    <section className="grid min-w-0 gap-5" aria-label="능력단위 고르기">
       <section
         className={cn(importPanel, "grid gap-3 p-4 sm:p-6")}
         aria-labelledby="reconciliation-title"
@@ -314,30 +315,30 @@ export function SectionUnitStep({
             aria-hidden="true"
             className="size-5 text-indigo-700 dark:text-indigo-300"
           />{" "}
-          원문과 정답표 대조
+          문서와 정답표 맞춰 보기
         </h2>
         {!differences.length ? (
           <p className="text-sm text-muted-foreground">
             {job.reconciliation.length
               ? "정답표의 문제 수와 찾은 문제 수가 같아요."
-              : "표시할 대조 결과가 없어요."}
+              : "맞춰 볼 정답표가 없어요."}
           </p>
         ) : (
           <details className="space-y-2">
             <summary className="cursor-pointer text-sm">
-              대조 결과가 다른 구간 {differences.length}개 보기
+              문제 수가 서로 다른 부분 {differences.length}곳 보기
             </summary>
             <div
               className="overflow-x-auto rounded-lg border"
               tabIndex={0}
               role="region"
-              aria-label="원문과 정답표 대조표"
+              aria-label="문서와 정답표를 맞춰 본 표"
             >
               <table className="w-full min-w-[32rem] text-sm tabular-nums">
                 <thead>
                   <tr>
                     {[
-                      "구간",
+                      "문서 부분",
                       "정답표 문제 수",
                       "찾은 문제 수",
                       "본문과 정답 있음",
@@ -404,7 +405,7 @@ export function SectionUnitStep({
             aria-hidden="true"
             className="size-5 text-indigo-700 dark:text-indigo-300"
           />{" "}
-          과목 연결
+          능력단위 고르기
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           문서의 각 부분을 어느 능력단위에 넣을지 골라 주세요.
@@ -423,7 +424,7 @@ export function SectionUnitStep({
       </section>
       <details className={cn(importPanel, "space-y-3 p-4 sm:p-5")}>
         <summary className="cursor-pointer font-medium">
-          정답표 연결과 문서 구성
+          정답표 연결과 문서 짜임
         </summary>
         {job.sections
           .filter((section) => section.kind !== "QUESTIONS")
@@ -446,7 +447,7 @@ export function SectionUnitStep({
                       setLinks({ ...links, [section.id]: event.target.value })
                     }
                   >
-                    <option value="">문제 구간 선택</option>
+                    <option value="">문제가 있는 부분 고르기</option>
                     {sections.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.label}
@@ -486,7 +487,7 @@ export function SectionUnitStep({
           (section) => !section.unitId && !section.newUnitName,
         )}
       >
-        문제 확인으로 이동 <ArrowRight aria-hidden="true" />
+        문제 확인하러 가기 <ArrowRight aria-hidden="true" />
       </Button>
     </section>
   );

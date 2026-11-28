@@ -401,7 +401,7 @@ export function RegisterBar({
                 checked={accepted}
                 onChange={(event) => setAccepted(event.target.checked)}
               />{" "}
-              경고가 있는 문제 {warnings}개의 내용을 확인했습니다.
+              경고가 있는 문제 {warnings}개의 내용을 확인했어요.
             </label>
           )}
           {!!warnings && !accepted && (

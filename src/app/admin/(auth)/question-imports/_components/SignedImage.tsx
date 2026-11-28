@@ -48,7 +48,7 @@ export function SignedImage({
   if (!data?.url)
     return (
       <span className="text-xs text-muted-foreground">
-        {label}을 불러오는 중입니다.
+        {label}을 불러오는 중이에요.
       </span>
     );
   return (

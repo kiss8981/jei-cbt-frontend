@@ -61,7 +61,7 @@ export function ReviewResult({
           <h3 className="font-semibold">학생에게 보일 모습</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {reviewLabels[item.reviewStatus]} ·{" "}
-            {item.unit.name ?? "과목 미지정"}
+            {item.unit.name ?? "능력단위를 아직 안 골랐어요"}
           </p>
         </div>
         {onEdit && (
@@ -81,7 +81,7 @@ export function ReviewResult({
               {hideLeadingSetHeading(group.passage)}
             </p>
           )}
-          {group.assetIds.map((id) => image(id, "묶음 공통 그림"))}
+          {group.assetIds.map((id) => image(id, "세트에서 함께 보는 그림"))}
         </section>
       )}
       <QuestionPrompt
@@ -93,7 +93,7 @@ export function ReviewResult({
                 ...group,
                 photos: group.livePhotos.map((photo) => ({
                   ...photo,
-                  originalFileName: "묶음 공통 그림",
+                  originalFileName: "세트에서 함께 보는 그림",
                 })),
               }
             : null
@@ -104,7 +104,7 @@ export function ReviewResult({
         <div className="space-y-2">
           {onPick && (
             <p className="text-sm text-muted-foreground">
-              보기를 누르면 그 보기가 정답이 됩니다.
+              보기를 누르면 그 보기가 정답이 돼요.
             </p>
           )}
           {choice && onMultiple && (
@@ -177,7 +177,7 @@ export function ReviewResult({
       )}
       {draft.type !== "MATCHING" && (
         <p className="text-sm">
-          <strong>정답</strong> {correct[0] || "미확정"}
+          <strong>정답</strong> {correct[0] || "아직 못 정했어요"}
           {correct.length > 1 &&
             (choice
               ? `, ${correct.slice(1).join(", ")}`

@@ -69,14 +69,14 @@ export function AssetPicker({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button type="button" size="sm" variant="outline">
-          그림 선택
+          그림 고르기
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] overflow-auto">
-        <DialogTitle>검토용 그림</DialogTitle>
+        <DialogTitle>문서에서 가져온 그림</DialogTitle>
         <Input
           type="file"
-          aria-label="새 그림 추가"
+          aria-label="내 컴퓨터에서 새 그림 넣기"
           accept="image/jpeg,image/png,image/webp,image/gif,image/tiff"
           disabled={busy}
           onChange={(event) => {
@@ -87,14 +87,14 @@ export function AssetPicker({
         <div className="grid grid-cols-2 gap-2">
           {images.slice(page * 12, page * 12 + 12).map((asset) => (
             <div key={asset.id} className="space-y-1 rounded border p-2">
-              <SignedImage jobId={jobId} asset={asset} label="선택할 그림" />
+              <SignedImage jobId={jobId} asset={asset} label="고를 그림" />
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
                 onClick={() => choose(asset.id)}
               >
-                선택
+                이 그림 넣기
               </Button>
             </div>
           ))}

@@ -24,7 +24,7 @@ export function UnsupportedTable({
         responseType: "blob",
       });
       if (response.data.type.includes("json"))
-        throw new Error("CSV를 가져오지 못했습니다.");
+        throw new Error("파일을 내려받지 못했어요. 잠시 뒤 다시 눌러 주세요.");
       const url = URL.createObjectURL(response.data);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -40,7 +40,7 @@ export function UnsupportedTable({
       {error && <p role="alert">{error.message}</p>}
       <div className="flex gap-2">
         <Button size="sm" variant="outline" onClick={download}>
-          CSV 내려받기
+          엑셀용 파일로 내려받기
         </Button>
         <Button
           size="sm"
@@ -60,16 +60,18 @@ export function UnsupportedTable({
             );
             if (copied) toast.success("목록을 복사했어요.");
             else
-              toast.error("복사하지 못했습니다. CSV 내려받기를 이용해 주세요.");
+              toast.error(
+                "복사하지 못했어요. [엑셀용 파일로 내려받기]를 눌러 주세요.",
+              );
           }}
         >
-          복사
+          목록 복사
         </Button>
       </div>
       <table className="w-full text-sm">
         <thead>
           <tr>
-            {["구간", "문항번호", "문제명", "사유"].map((label) => (
+            {["문서 부분", "원본 번호", "문제", "등록할 수 없는 까닭"].map((label) => (
               <th className="border-b p-2 text-left" key={label}>
                 {label}
               </th>
