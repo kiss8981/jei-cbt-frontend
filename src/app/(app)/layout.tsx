@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthStoreProvider } from "@/lib/store/providers/auth.provider";
 import { cookies } from "next/headers";
+import { ACCESS_TOKEN, REFRESH_TOKEN } from "@/utils/cookie-names";
 import { me } from "@/lib/http/apis/app/auth";
 import SafeArea from "@/components/SafeArea";
 
@@ -14,8 +15,8 @@ export default async function AppRootLayout({
   children: React.ReactNode;
 }>) {
   const cookie = await cookies();
-  const accessToken = cookie.get("accessToken")?.value ?? null;
-  const refreshToken = cookie.get("refreshToken")?.value ?? null;
+  const accessToken = cookie.get(ACCESS_TOKEN)?.value ?? null;
+  const refreshToken = cookie.get(REFRESH_TOKEN)?.value ?? null;
   const authMe = await me(accessToken ?? undefined).catch(() => null);
 
   return (

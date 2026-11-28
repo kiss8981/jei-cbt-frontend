@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { refreshToken } from "./lib/http/apis/app/auth";
+import { ACCESS_TOKEN, REFRESH_TOKEN } from "./utils/cookie-names";
 
 function base64UrlDecode(input: string) {
   // base64url → base64
@@ -32,8 +33,8 @@ function willExpireSoon(token?: string | null, seconds = 60) {
 export default async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  const accessTokenValue = req.cookies.get("accessToken")?.value ?? null;
-  const refreshTokenValue = req.cookies.get("refreshToken")?.value ?? null;
+  const accessTokenValue = req.cookies.get(ACCESS_TOKEN)?.value ?? null;
+  const refreshTokenValue = req.cookies.get(REFRESH_TOKEN)?.value ?? null;
 
   // 액세스 토큰이 유효하고, 만료 임박이 아니면 그냥 통과
   if (accessTokenValue && !willExpireSoon(accessTokenValue, 60)) {
@@ -60,13 +61,13 @@ export default async function middleware(req: NextRequest) {
     const res = NextResponse.next();
 
     // 보안 옵션은 환경/도메인에 맞게 조정
-    res.cookies.set("accessToken", refreshRes.data.accessToken, {
+    res.cookies.set(ACCESS_TOKEN, refreshRes.data.accessToken, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
       domain: process.env.NEXT_PUBLIC_DOMAIN,
     });
-    res.cookies.set("refreshToken", refreshRes.data.refreshToken, {
+    res.cookies.set(REFRESH_TOKEN, refreshRes.data.refreshToken, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
@@ -79,8 +80,8 @@ export default async function middleware(req: NextRequest) {
     url.searchParams.set("redirect", pathname);
     url.searchParams.set("ssr", "1");
     const res = NextResponse.redirect(url);
-    res.cookies.delete("accessToken");
-    res.cookies.delete("refreshToken");
+    res.cookies.delete(ACCESS_TOKEN);
+    res.cookies.delete(REFRESH_TOKEN);
     return res;
   }
 }
