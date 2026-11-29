@@ -1,6 +1,6 @@
 import { PropsWithChildren } from "react";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
-import { useMeasuredHeight } from "./useMeasuredHeight";
+import { KEYPAD_BAND_HEIGHT_VAR, useMeasuredHeight } from "./useMeasuredHeight";
 
 /** 아래 깔리는 이전·제출 단추 줄의 높이(px). 답 고르는 단추는 그 바로 위에 붙는다. */
 const SUBMIT_BAR = 55;
@@ -12,6 +12,8 @@ const MOCK_LINK = 36;
 
 function Keypad({ children, offset }: PropsWithChildren<{ offset: number }>) {
   const [ref, height] = useMeasuredHeight<HTMLDivElement>();
+  // 고정 영역 전체 높이는 CSS 변수로 내보내, 시간 표시가 그 바로 위에 뜨게 한다.
+  const [bandRef] = useMeasuredHeight<HTMLDivElement>(KEYPAD_BAND_HEIGHT_VAR);
 
   return (
     <>
@@ -19,6 +21,7 @@ function Keypad({ children, offset }: PropsWithChildren<{ offset: number }>) {
       <div aria-hidden="true" style={{ height }} />
       {/* 배경을 깔아야 아래로 지나가는 본문이 단추 사이로 비쳐 보이지 않는다. */}
       <div
+        ref={bandRef}
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-background"
         style={{
           paddingBottom: `calc(var(--safe-area-inset-bottom, 0px) + ${offset}px)`,

@@ -3,7 +3,7 @@ import { Button } from "../button";
 import { Spinner } from "../spinner";
 import { useState } from "react";
 import ResultDialog from "./ResultDialog";
-import { useMeasuredHeight } from "./useMeasuredHeight";
+import { SUBMIT_BAR_HEIGHT_VAR, useMeasuredHeight } from "./useMeasuredHeight";
 
 interface SubmitButtonProps {
   isFirst?: boolean;
@@ -23,7 +23,9 @@ const SubmitButton = ({
   isSession,
 }: SubmitButtonProps) => {
   const [isOpenMockEndDialog, setIsOpenMockEndDialog] = useState(false);
-  const [barRef, barHeight] = useMeasuredHeight<HTMLDivElement>();
+  const [barRef, barHeight] = useMeasuredHeight<HTMLDivElement>(
+    SUBMIT_BAR_HEIGHT_VAR,
+  );
   // 고정된 단추에 본문 끝이 가려지지 않게, 본문 끝에 같은 높이만큼 자리를 비워 둔다.
   const spacer = <div aria-hidden="true" style={{ height: barHeight }} />;
 
