@@ -18,6 +18,7 @@ const COLUMNS: readonly AdminColumn[] = [
   { key: "id", header: "번호", className: "w-20" },
   { key: "name", header: "이름" },
   { key: "type", header: "학습 방법", className: "w-32" },
+  { key: "score", header: "모의고사 점수", className: "w-56" },
   { key: "elapsed", header: "이번 학습 시간", className: "w-40" },
   { key: "elapsed7d", header: "최근 7일 학습 시간", className: "w-40" },
   { key: "elapsedTotal", header: "전체 학습 시간", className: "w-40" },
@@ -38,6 +39,28 @@ const sessionTypeText = (type: SessionType) => {
 
 const seconds = (ms: number) => formatHMS(Math.round(ms / 1000));
 
+/**
+ * 모의고사 점수. 학생 결과 화면과 같은 기준으로, 전체 문제 수를 100점으로 놓고 맞은 만큼 점수를 준다
+ * (안 푼 문제는 틀린 것으로 친다). 모의고사가 아니면 "-"만 보여 준다.
+ */
+function MockScore({ item }: { item: GetQuestionSessionListAdminDto }) {
+  const { totalQuestions, correctAnswers, answeredQuestions } = item;
+  if (!totalQuestions || correctAnswers == null) return <>-</>;
+
+  const unanswered = totalQuestions - (answeredQuestions ?? totalQuestions);
+  return (
+    <div className="leading-tight">
+      <div className="font-semibold tabular-nums">
+        {Math.round((correctAnswers / totalQuestions) * 100)}점
+      </div>
+      <div className="text-xs text-muted-foreground tabular-nums">
+        {totalQuestions}문제 중 {correctAnswers}개 맞음
+        {unanswered > 0 && ` · ${unanswered}문제 안 풂`}
+      </div>
+    </div>
+  );
+}
+
 export function LearnRecordsTable({
   items,
   isLoading = false,
@@ -56,13 +79,16 @@ export function LearnRecordsTable({
           <TableCell className={adminCellClass(2)}>
             {sessionTypeText(item.sessionType)}
           </TableCell>
-          <TableCell className={adminCellClass(3, "tabular-nums")}>
-            {seconds(item.elapsedMs)}
+          <TableCell className={adminCellClass(3)}>
+            <MockScore item={item} />
           </TableCell>
           <TableCell className={adminCellClass(4, "tabular-nums")}>
-            {seconds(item.elapsedMs7d)}
+            {seconds(item.elapsedMs)}
           </TableCell>
           <TableCell className={adminCellClass(5, "tabular-nums")}>
+            {seconds(item.elapsedMs7d)}
+          </TableCell>
+          <TableCell className={adminCellClass(6, "tabular-nums")}>
             {seconds(item.elapsedMsTotal)}
           </TableCell>
         </TableRow>
