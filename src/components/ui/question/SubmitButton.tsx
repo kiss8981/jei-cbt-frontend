@@ -3,7 +3,7 @@ import { Button } from "../button";
 import { Spinner } from "../spinner";
 import { useState } from "react";
 import ResultDialog from "./ResultDialog";
-import { useShallow } from "zustand/react/shallow"; // 가능하다면 사용 권장
+import { useMeasuredHeight } from "./useMeasuredHeight";
 
 interface SubmitButtonProps {
   isFirst?: boolean;
@@ -23,6 +23,9 @@ const SubmitButton = ({
   isSession,
 }: SubmitButtonProps) => {
   const [isOpenMockEndDialog, setIsOpenMockEndDialog] = useState(false);
+  const [barRef, barHeight] = useMeasuredHeight<HTMLDivElement>();
+  // 고정된 단추에 본문 끝이 가려지지 않게, 본문 끝에 같은 높이만큼 자리를 비워 둔다.
+  const spacer = <div aria-hidden="true" style={{ height: barHeight }} />;
 
   if (isSession) {
     const sessionType = useQuestionSessionStore(state => state.session?.type);
@@ -38,26 +41,67 @@ const SubmitButton = ({
           />
         )}
 
+        {spacer}
+        {/* 화면 너비 전체에 배경을 깔아야 아래로 지나가는 본문이 단추 옆으로 비쳐 보이지 않는다. */}
+        <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 bg-background">
+          <div
+            className="mx-auto w-[calc(100vw-2rem)] max-w-[600px] pt-3"
+            style={{
+              paddingBottom: `calc(var(--safe-area-inset-bottom, 0px) + 12px)`,
+            }}
+          >
+            <div
+              className={`grid ${isFirst ? "grid-cols-1" : "grid-cols-2"} gap-3`}
+            >
+              {!isFirst && (
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  onClick={onPrevious}
+                  disabled={loadingPrevious || loadingSubmit}
+                >
+                  {loadingPrevious ? <Spinner /> : "이전"}
+                </Button>
+              )}
+              <Button
+                type="submit"
+                size="lg"
+                disabled={disabledSubmit || loadingSubmit || loadingPrevious}
+              >
+                {loadingSubmit ? <Spinner /> : "제출"}
+              </Button>
+            </div>
+
+            {/* MOCK 타입일 때만 '그만하고 채점하기' 표시 */}
+            {sessionType === "MOCK" && (
+              <Button
+                type="button"
+                variant="link"
+                className="w-full text-xs text-center underline text-gray-500"
+                onClick={handleOpenDialog}
+              >
+                그만하고 채점하기
+              </Button>
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // 일반 모드 (오답노트 등) UI
+  return (
+    <>
+      {spacer}
+      <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 bg-background">
         <div
-          className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-2rem)] max-w-[600px] pt-3"
+          className="mx-auto w-[calc(100vw-2rem)] max-w-[600px] pt-3"
           style={{
             paddingBottom: `calc(var(--safe-area-inset-bottom, 0px) + 12px)`,
           }}
         >
-          <div
-            className={`grid ${isFirst ? "grid-cols-1" : "grid-cols-2"} gap-3`}
-          >
-            {!isFirst && (
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                onClick={onPrevious}
-                disabled={loadingPrevious || loadingSubmit}
-              >
-                {loadingPrevious ? <Spinner /> : "이전"}
-              </Button>
-            )}
+          <div className="grid grid-cols-1 gap-3">
             <Button
               type="submit"
               size="lg"
@@ -66,41 +110,9 @@ const SubmitButton = ({
               {loadingSubmit ? <Spinner /> : "제출"}
             </Button>
           </div>
-
-          {/* MOCK 타입일 때만 '그만하고 채점하기' 표시 */}
-          {sessionType === "MOCK" && (
-            <Button
-              type="button"
-              variant="link"
-              className="w-full text-xs text-center underline text-gray-500"
-              onClick={handleOpenDialog}
-            >
-              그만하고 채점하기
-            </Button>
-          )}
         </div>
-      </>
-    );
-  }
-
-  // 일반 모드 (오답노트 등) UI
-  return (
-    <div
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-2rem)] max-w-[600px] pt-3"
-      style={{
-        paddingBottom: `calc(var(--safe-area-inset-bottom, 0px) + 12px)`,
-      }}
-    >
-      <div className="grid grid-cols-1 gap-3">
-        <Button
-          type="submit"
-          size="lg"
-          disabled={disabledSubmit || loadingSubmit || loadingPrevious}
-        >
-          {loadingSubmit ? <Spinner /> : "제출"}
-        </Button>
       </div>
-    </div>
+    </>
   );
 };
 

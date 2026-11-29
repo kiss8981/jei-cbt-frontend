@@ -163,10 +163,12 @@ export const QuestionMultipleChoice = ({
                     />
                     <Label
                       htmlFor={`option-${optionItem.id}`}
-                      className="text-base flex-1 ml-3 leading-relaxed cursor-pointer"
+                      // Label은 기본이 가로 배치(flex)라서, 그림이 있는 보기는 글자와 그림이
+                      // 옆으로 나란히 놓여 화면 밖으로 밀려 나간다. 세로로 쌓이게 block으로 바꾼다.
+                      className="block min-w-0 text-base flex-1 ml-3 leading-relaxed cursor-pointer"
                     >
                       {optionItem.option}
-                      {optionItem.image && <img src={questionImageUrl(optionItem.image)} alt="보기 그림" className="mt-2 max-h-64 max-w-full object-contain" />}
+                      {optionItem.image && <img src={questionImageUrl(optionItem.image)} alt="보기 그림" className="mt-2 block max-h-64 max-w-full object-contain" />}
                     </Label>
                   </div>
                 );
@@ -187,10 +189,12 @@ export const QuestionMultipleChoice = ({
                       />
                       <Label
                         htmlFor={`option-${optionItem.id}`}
-                        className="text-base flex-1 ml-3 leading-relaxed cursor-pointer"
+                        // Label은 기본이 가로 배치(flex)라서, 그림이 있는 보기는 글자와 그림이
+                      // 옆으로 나란히 놓여 화면 밖으로 밀려 나간다. 세로로 쌓이게 block으로 바꾼다.
+                      className="block min-w-0 text-base flex-1 ml-3 leading-relaxed cursor-pointer"
                       >
                         {optionItem.option}
-                      {optionItem.image && <img src={questionImageUrl(optionItem.image)} alt="보기 그림" className="mt-2 max-h-64 max-w-full object-contain" />}
+                      {optionItem.image && <img src={questionImageUrl(optionItem.image)} alt="보기 그림" className="mt-2 block max-h-64 max-w-full object-contain" />}
                       </Label>
                     </div>
                   );

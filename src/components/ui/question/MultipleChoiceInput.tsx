@@ -113,9 +113,10 @@ export const QuestionMultipleChoiceInput = ({
                   <span className="text-sm font-semibold text-slate-500 pt-0.5">
                     {index + 1}.
                   </span>
-                  <span className="text-base leading-relaxed text-slate-800">
+                  {/* min-w-0이 있어야 넓은 그림이 칸 너비에 맞게 줄어든다(없으면 화면 밖으로 나간다). */}
+                  <span className="min-w-0 flex-1 text-base leading-relaxed text-slate-800">
                     {option.option}
-                      {option.image && <img src={questionImageUrl(option.image)} alt="보기 그림" className="mt-2 max-h-64 max-w-full object-contain" />}
+                    {option.image && <img src={questionImageUrl(option.image)} alt="보기 그림" className="mt-2 block max-h-64 max-w-full object-contain" />}
                   </span>
                 </div>
               ))}
