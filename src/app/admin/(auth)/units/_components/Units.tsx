@@ -18,6 +18,7 @@ import {
   listCountText,
 } from "@/app/admin/_components/AdminPage";
 import { UnitCreateModal } from "./UnitCreateModal";
+import { EXAM_ENABLED } from "@/utils/features";
 
 const Units = () => {
   const store = useUnitsFilterStore();
@@ -48,7 +49,11 @@ const Units = () => {
 
       <AdminPageHeader
         title="능력단위 관리"
-        description="문제를 담는 묶음이에요. 문제는 능력단위 안에 등록하고, 능력단위는 시험에 묶어요."
+        description={
+          EXAM_ENABLED
+            ? "문제를 담는 묶음이에요. 문제는 능력단위 안에 등록하고, 능력단위는 시험에 묶어요."
+            : "문제를 담는 묶음이에요. 문제는 능력단위 안에 등록해요."
+        }
       >
         <Button type="button" onClick={() => setOpenCreateModal(true)}>
           <Plus aria-hidden="true" />

@@ -12,20 +12,24 @@ import {
 } from "@/app/admin/_components/AdminTable";
 import { UnitUpdateModal } from "./UnitUpdateModal";
 import { UnitDeleteDialog } from "./UnitDeleteDialog";
+import { EXAM_ENABLED } from "@/utils/features";
 
 interface UnitTableProps {
   items: GetUnitAdminDto[];
   isLoading?: boolean;
 }
 
+// 시험 기능을 끈 환경에서는 "시험" 칸을 뺀다.
 const COLUMNS: readonly AdminColumn[] = [
   { key: "id", header: "번호", className: "w-20" },
   { key: "name", header: "능력단위" },
-  { key: "exams", header: "시험" },
+  ...(EXAM_ENABLED ? [{ key: "exams", header: "시험" }] : []),
   { key: "count", header: "문제 수", className: "w-24" },
   { key: "visible", header: "학생 화면", className: "w-28" },
   { key: "manage", header: "관리", className: "w-40" },
 ];
+/** "시험" 칸 다음 칸이 몇 번째인지(줄무늬 색을 칸 순서로 정한다). */
+const AFTER_EXAMS = EXAM_ENABLED ? 3 : 2;
 
 function UnitTableRow({ item }: { item: GetUnitAdminDto }) {
   const [openModal, setOpenModal] = useState(false);
@@ -58,18 +62,22 @@ function UnitTableRow({ item }: { item: GetUnitAdminDto }) {
         <TableCell className={adminCellClass(1, "whitespace-normal")}>
           {item.name}
         </TableCell>
-        <TableCell className={adminCellClass(2, "whitespace-normal")}>
-          {item.exams.length > 0
-            ? item.exams.map((exam) => `${exam.title} (${exam.type})`).join(", ")
-            : "-"}
-        </TableCell>
-        <TableCell className={adminCellClass(3, "tabular-nums")}>
+        {EXAM_ENABLED && (
+          <TableCell className={adminCellClass(2, "whitespace-normal")}>
+            {item.exams.length > 0
+              ? item.exams
+                  .map((exam) => `${exam.title} (${exam.type})`)
+                  .join(", ")
+              : "-"}
+          </TableCell>
+        )}
+        <TableCell className={adminCellClass(AFTER_EXAMS, "tabular-nums")}>
           {(item.questionCount ?? 0).toLocaleString("ko-KR")}개
         </TableCell>
-        <TableCell className={adminCellClass(4)}>
+        <TableCell className={adminCellClass(AFTER_EXAMS + 1)}>
           <VisibleBadge visible={item.isDisplayed} />
         </TableCell>
-        <TableCell className={adminCellClass(5)}>
+        <TableCell className={adminCellClass(AFTER_EXAMS + 2)}>
           <div className="flex gap-2">
             <Button
               variant="outline"

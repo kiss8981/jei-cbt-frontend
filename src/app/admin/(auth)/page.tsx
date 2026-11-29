@@ -4,12 +4,15 @@ import {
   AdminPage,
   AdminPageHeader,
 } from "@/app/admin/_components/AdminPage";
+import { EXAM_ENABLED } from "@/utils/features";
 import { SidebarItems } from "../_common/sidebar";
 
 /** 메뉴마다 무엇을 하는 곳인지 한 줄로 알려 준다(경로 기준). */
 const descriptions: Record<string, string> = {
   "/admin/exams": "학생이 고르는 시험을 만들고 고쳐요.",
-  "/admin/units": "문제를 담는 묶음(능력단위)을 만들고 시험에 묶어요.",
+  "/admin/units": EXAM_ENABLED
+    ? "문제를 담는 묶음(능력단위)을 만들고 시험에 묶어요."
+    : "문제를 담는 묶음(능력단위)을 만들고 고쳐요.",
   "/admin/question-imports": "문제지 파일을 올리면 AI가 문제를 찾아 줘요.",
   "/admin/questions": "등록된 문제를 찾아보고, 새 문제를 등록해요.",
   "/admin/users": "가입한 학생을 이름이나 전화번호로 찾아봐요.",

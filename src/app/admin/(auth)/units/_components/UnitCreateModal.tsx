@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useCreateUnit } from "@/app/admin/_hooks/apis/useUnits";
 import { ExamMultiSelect } from "./ExamMultiSelect";
+import { EXAM_ENABLED } from "@/utils/features";
 
 export function UnitCreateModal({
   open,
@@ -58,10 +59,15 @@ export function UnitCreateModal({
             />
           </div>
 
-          <div className="grid gap-2">
-            <Label>이 능력단위를 쓰는 시험</Label>
-            <ExamMultiSelect initialValue={examIds} onExamChange={setExamIds} />
-          </div>
+          {EXAM_ENABLED && (
+            <div className="grid gap-2">
+              <Label>이 능력단위를 쓰는 시험</Label>
+              <ExamMultiSelect
+                initialValue={examIds}
+                onExamChange={setExamIds}
+              />
+            </div>
+          )}
         </div>
 
         <DialogFooter className="gap-2 sm:gap-3">

@@ -1,9 +1,16 @@
+import { EXAM_ENABLED } from "@/utils/features";
+
 export const SidebarItems = {
   "문제 관리": {
-    "시험 관리": {
-      path: "/admin/exams",
-      activePaths: ["/admin/exams"],
-    },
+    // 시험 기능을 끈 환경에서는 메뉴에서도 뺀다.
+    ...(EXAM_ENABLED
+      ? {
+          "시험 관리": {
+            path: "/admin/exams",
+            activePaths: ["/admin/exams"],
+          },
+        }
+      : {}),
     "능력단위 관리": {
       path: "/admin/units",
       activePaths: ["/admin/units"],

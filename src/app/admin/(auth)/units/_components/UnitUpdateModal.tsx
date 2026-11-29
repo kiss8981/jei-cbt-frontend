@@ -18,6 +18,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { GetUnitAdminDto } from "@/lib/http/apis/dtos/admin/question/get-unit.admin.dto";
 import { ExamMultiSelect } from "./ExamMultiSelect";
+import { EXAM_ENABLED } from "@/utils/features";
 
 export function UnitUpdateModal({
   open,
@@ -59,28 +60,31 @@ export function UnitUpdateModal({
             />
           </div>
 
-          <div className="grid gap-2">
-            <Label>이 능력단위를 쓰는 시험</Label>
-            <ExamMultiSelect
-              initialValue={
-                unit?.examIds.map((examId) => examId.toString()) ?? []
-              }
-              selectedExams={unit?.exams ?? []}
-              onExamChange={(examIds) =>
-                onChangeUnit((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        examIds: examIds.map((examId) => Number(examId)),
-                        exams: prev.exams.filter((exam) =>
-                          examIds.includes(exam.id.toString())
-                        ),
-                      }
-                    : prev
-                )
-              }
-            />
-          </div>
+          {/* 시험 기능을 끈 환경에서는 입력을 숨기고, 이미 묶인 시험은 그대로 둔다. */}
+          {EXAM_ENABLED && (
+            <div className="grid gap-2">
+              <Label>이 능력단위를 쓰는 시험</Label>
+              <ExamMultiSelect
+                initialValue={
+                  unit?.examIds.map((examId) => examId.toString()) ?? []
+                }
+                selectedExams={unit?.exams ?? []}
+                onExamChange={(examIds) =>
+                  onChangeUnit((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          examIds: examIds.map((examId) => Number(examId)),
+                          exams: prev.exams.filter((exam) =>
+                            examIds.includes(exam.id.toString())
+                          ),
+                        }
+                      : prev
+                  )
+                }
+              />
+            </div>
+          )}
 
           <div className="grid gap-2">
             <Label htmlFor={`${fieldId}-visible`}>학생 화면</Label>

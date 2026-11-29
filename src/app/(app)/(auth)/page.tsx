@@ -18,6 +18,7 @@ import useAppRouter from "@/hooks/useAppRouter";
 import useAppVersion from "@/hooks/useAppVersion";
 import { cn } from "@/lib/utils";
 import { useSelectedExamStore } from "@/lib/store/stores/selected-exam-store";
+import { EXAM_ENABLED } from "@/utils/features";
 import { useExamTypes, useExams } from "../_hooks/useExams";
 import { useLastQuestionSession } from "../_hooks/useQuestionSession";
 
@@ -96,6 +97,8 @@ export default function Home() {
   const { examTypes, isLoading: isExamTypesLoading } = useExamTypes();
   const { exams, isLoading: isExamsLoading } = useExams(examTypeValue);
   const hasSelectedExam = examId !== null;
+  // 시험 기능을 끈 환경에서는 시험을 고르지 않아도 바로 학습할 수 있다.
+  const canStart = !EXAM_ENABLED || hasSelectedExam;
 
   return (
     <>
@@ -115,6 +118,7 @@ export default function Home() {
             </span>
           </header>
 
+          {EXAM_ENABLED && (
           <section className="mt-7 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-neutral-200/80 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -239,6 +243,7 @@ export default function Home() {
               </div>
             )}
           </section>
+          )}
 
           <section className="mt-7">
             <div className="mb-3 flex items-end justify-between gap-3 px-1">
@@ -248,7 +253,7 @@ export default function Home() {
                   원하는 학습 방식을 선택하세요.
                 </p>
               </div>
-              {!hasSelectedExam && (
+              {!canStart && (
                 <span className="text-[11px] font-medium text-neutral-400">
                   시험 선택 필요
                 </span>
@@ -260,7 +265,7 @@ export default function Home() {
                 title="능력단위별 학습"
                 description="단원별로 차근차근 학습해요."
                 onClick={() => navigate("push", "/learn/unit")}
-                disabled={!hasSelectedExam}
+                disabled={!canStart}
                 emphasized
               />
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -269,14 +274,14 @@ export default function Home() {
                   title="전체 문제 학습"
                   description="등록된 전체 문제를 풀어요."
                   onClick={() => navigate("push", "/learn/all")}
-                  disabled={!hasSelectedExam}
+                  disabled={!canStart}
                 />
                 <ActionButton
                   icon={ClipboardCheck}
                   title="모의고사"
                   description="실전처럼 시간을 재고 풀어요."
                   onClick={() => navigate("push", "/learn/mock")}
-                  disabled={!hasSelectedExam}
+                  disabled={!canStart}
                 />
               </div>
             </div>
