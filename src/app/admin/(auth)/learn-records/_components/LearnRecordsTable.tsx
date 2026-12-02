@@ -1,181 +1,98 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useMemo } from "react";
-import Link from "next/link";
-import { Card } from "@/components/ui/card";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { GetQuestionSessionListAdminDto } from "@/lib/http/apis/dtos/admin/question/get-question-session-list.admin.dto";
 import { SessionType } from "@/lib/http/apis/dtos/common/session-type.enum";
 import { formatHMS } from "@/utils/formatHMS";
+import {
+  AdminTable,
+  adminCellClass,
+  adminRowClass,
+  type AdminColumn,
+} from "@/app/admin/_components/AdminTable";
+
 interface QuestionSessionsTableProps {
   items: GetQuestionSessionListAdminDto[];
-  pageNum?: number;
-  perPage?: number;
   isLoading?: boolean;
 }
 
-const TABLE_HEADERS = [
-  "No",
-  "이름",
-  "유형",
-  "학습 시간",
-  "최근 7일 학습 시간",
-  "전체 학습 시간 ",
-] as const;
+const COLUMNS: readonly AdminColumn[] = [
+  { key: "id", header: "번호", className: "w-20" },
+  { key: "name", header: "이름" },
+  { key: "type", header: "학습 방법", className: "w-32" },
+  { key: "score", header: "모의고사 점수", className: "w-56" },
+  { key: "elapsed", header: "이번 학습 시간", className: "w-40" },
+  { key: "elapsed7d", header: "최근 7일 학습 시간", className: "w-40" },
+  { key: "elapsedTotal", header: "전체 학습 시간", className: "w-40" },
+];
 
-const COLUMN_STYLES = [
-  "bg-accent align-top w-8",
-  "align-top w-24",
-  "bg-accent align-top w-24",
-  "align-top w-24",
-  "bg-accent align-top w-24",
-  "align-top w-24",
-] as const;
+const sessionTypeText = (type: SessionType) => {
+  switch (type) {
+    case SessionType.ALL:
+      return "전체";
+    case SessionType.MOCK:
+      return "모의고사";
+    case SessionType.UNIT:
+      return "능력단위";
+    default:
+      return "-";
+  }
+};
 
-function TableHeaderRow() {
+const seconds = (ms: number) => formatHMS(Math.round(ms / 1000));
+
+/**
+ * 모의고사 점수. 학생 결과 화면과 같은 기준으로, 전체 문제 수를 100점으로 놓고 맞은 만큼 점수를 준다
+ * (안 푼 문제는 틀린 것으로 친다). 모의고사가 아니면 "-"만 보여 준다.
+ */
+function MockScore({ item }: { item: GetQuestionSessionListAdminDto }) {
+  const { totalQuestions, correctAnswers, answeredQuestions } = item;
+  if (!totalQuestions || correctAnswers == null) return <>-</>;
+
+  const unanswered = totalQuestions - (answeredQuestions ?? totalQuestions);
   return (
-    <TableHeader>
-      <TableRow className="bg-neutral-300 dark:bg-neutral-600">
-        {TABLE_HEADERS.map(header => (
-          <TableHead key={header}>{header}</TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
-  );
-}
-
-function LoadingTableBody() {
-  return (
-    <TableBody>
-      {Array.from({ length: 6 }, (_, idx) => (
-        <TableRow key={idx} className="h-24">
-          <TableCell className={COLUMN_STYLES[0]}>
-            <Skeleton className="h-4 w-6" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[1]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[2]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[3]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[4]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[5]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  );
-}
-
-function EmptyTableBody() {
-  return (
-    <TableBody>
-      <TableRow>
-        <TableCell
-          colSpan={TABLE_HEADERS.length}
-          className="text-center py-8 text-muted-foreground"
-        >
-          일치하는 데이터가 없습니다.
-        </TableCell>
-      </TableRow>
-    </TableBody>
-  );
-}
-
-interface QuestionSessionTableRowProps {
-  item: GetQuestionSessionListAdminDto;
-  index: number;
-  baseIndex: number;
-}
-
-function LearnRecordsTableRow({ item }: QuestionSessionTableRowProps) {
-  const typeText = useMemo(() => {
-    switch (item.sessionType) {
-      case SessionType.ALL:
-        return "전체";
-      case SessionType.MOCK:
-        return "모의고사";
-      case SessionType.UNIT:
-        return "능력 단위";
-      default:
-        return "-";
-    }
-  }, [item.sessionType]);
-
-  return (
-    <TableRow key={item.sessionId} className="h-24">
-      <TableCell className={COLUMN_STYLES[0]}>{item.sessionId}</TableCell>
-      <TableCell className={COLUMN_STYLES[1]}>{item.userName}</TableCell>
-      <TableCell className={COLUMN_STYLES[2]}>{typeText}</TableCell>
-      <TableCell className={COLUMN_STYLES[3]}>
-        {formatHMS(Math.round(item.elapsedMs / 1000))}
-      </TableCell>
-      <TableCell className={COLUMN_STYLES[4]}>
-        {formatHMS(Math.round(item.elapsedMs7d / 1000))}
-      </TableCell>
-      <TableCell className={COLUMN_STYLES[5]}>
-        {formatHMS(Math.round(item.elapsedMsTotal / 1000))}
-      </TableCell>
-    </TableRow>
-  );
-}
-
-function DataTableBody({
-  items,
-  baseIndex,
-}: {
-  items: GetQuestionSessionListAdminDto[];
-  baseIndex: number;
-}) {
-  return (
-    <TableBody>
-      {items.map((item, idx) => (
-        <LearnRecordsTableRow
-          key={item.sessionId}
-          item={item}
-          index={idx}
-          baseIndex={baseIndex}
-        />
-      ))}
-    </TableBody>
+    <div className="leading-tight">
+      <div className="font-semibold tabular-nums">
+        {Math.round((correctAnswers / totalQuestions) * 100)}점
+      </div>
+      <div className="text-xs text-muted-foreground tabular-nums">
+        {totalQuestions}문제 중 {correctAnswers}개 맞음
+        {unanswered > 0 && ` · ${unanswered}문제 안 풂`}
+      </div>
+    </div>
   );
 }
 
 export function LearnRecordsTable({
   items,
-  pageNum = 1,
-  perPage,
   isLoading = false,
 }: QuestionSessionsTableProps) {
-  const baseIndex = useMemo(() => {
-    const effectivePerPage = perPage ?? (items?.length || 5);
-    return (Math.max(pageNum, 1) - 1) * effectivePerPage;
-  }, [pageNum, perPage, items?.length]);
-
-  const tableBody = useMemo(() => {
-    if (isLoading) return <LoadingTableBody />;
-    if (!items?.length) return <EmptyTableBody />;
-    return <DataTableBody items={items} baseIndex={baseIndex} />;
-  }, [isLoading, items, baseIndex]);
-
   return (
-    <Card className="p-0 m-0">
-      <Table className="rounded-xl overflow-hidden">
-        <TableHeaderRow />
-        {tableBody}
-      </Table>
-    </Card>
+    <AdminTable
+      columns={COLUMNS}
+      isLoading={isLoading}
+      isEmpty={!items?.length}
+      emptyText="일치하는 학습 기록이 없어요."
+    >
+      {items?.map((item) => (
+        <TableRow key={item.sessionId} className={adminRowClass}>
+          <TableCell className={adminCellClass(0)}>{item.sessionId}</TableCell>
+          <TableCell className={adminCellClass(1)}>{item.userName}</TableCell>
+          <TableCell className={adminCellClass(2)}>
+            {sessionTypeText(item.sessionType)}
+          </TableCell>
+          <TableCell className={adminCellClass(3)}>
+            <MockScore item={item} />
+          </TableCell>
+          <TableCell className={adminCellClass(4, "tabular-nums")}>
+            {seconds(item.elapsedMs)}
+          </TableCell>
+          <TableCell className={adminCellClass(5, "tabular-nums")}>
+            {seconds(item.elapsedMs7d)}
+          </TableCell>
+          <TableCell className={adminCellClass(6, "tabular-nums")}>
+            {seconds(item.elapsedMsTotal)}
+          </TableCell>
+        </TableRow>
+      ))}
+    </AdminTable>
   );
 }

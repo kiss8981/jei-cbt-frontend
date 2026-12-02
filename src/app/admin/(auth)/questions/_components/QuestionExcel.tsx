@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { mutate } from "swr";
-import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,8 +18,15 @@ const fields: Record<string, string> = {
 };
 const PAGE_SIZE = 30;
 
-export function QuestionExcel() {
-  const [mode, setMode] = useState<"download" | "upload" | null>(null);
+export type QuestionExcelMode = "download" | "upload" | null;
+
+/**
+ * 엑셀 내려받기·올리기 창. 여는 버튼은 문제 목록 화면의 머리말에 있고,
+ * 여기서는 창만 그린다(mode가 null이면 닫힌 상태).
+ */
+export function QuestionExcel({ mode, onModeChange }: {
+  mode: QuestionExcelMode; onModeChange: (mode: QuestionExcelMode) => void;
+}) {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [error, setError] = useState("");
@@ -49,10 +55,10 @@ export function QuestionExcel() {
     try { await action(); } catch (caught) { setError(await questionExcelError(caught)); }
     finally { inFlight.current = false; setBusy(false); }
   };
-  const open = (value: "download" | "upload") => {
-    setMode(value);
-    setError("");
-  };
+  // 창을 새로 열 때는 지난번 오류 문구를 지운다.
+  useEffect(() => {
+    if (mode) setError("");
+  }, [mode]);
   const inspect = () => run(async () => {
     if (!file || !/\.xlsx$/i.test(file.name) || file.size > 10 * 1024 * 1024) throw new Error("10MB 이하의 .xlsx 파일 하나를 선택하세요.");
     setPreview(null);
@@ -72,12 +78,10 @@ export function QuestionExcel() {
   });
 
   return <>
-    <Button variant="outline" onClick={() => open("download")}><Download className="h-4 w-4" />엑셀 다운로드</Button>
-    <Button variant="outline" onClick={() => open("upload")}><Upload className="h-4 w-4" />일괄 업로드</Button>
-    <Dialog open={mode !== null} onOpenChange={open => { if (!open && !busy) setMode(null); }}>
+    <Dialog open={mode !== null} onOpenChange={open => { if (!open && !busy) onModeChange(null); }}>
       <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>{mode === "download" ? "문제 엑셀 다운로드" : "문제 일괄 업로드"}</DialogTitle>
+          <DialogTitle>{mode === "download" ? "문제를 엑셀로 내려받기" : "엑셀 파일로 문제 올리기"}</DialogTitle>
           <DialogDescription>{mode === "download" ? "선택된 능력단위의 모든 문제를 내려받습니다. 문제 목록의 검색어·유형·페이지 필터는 적용하지 않습니다." : "기존 문제는 ID가 포함된 다운로드 파일로 수정하세요. 사진과 학습 기록을 유지하며, 검토 후 일괄 반영합니다."}</DialogDescription>
         </DialogHeader>
         {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700 whitespace-pre-wrap">{error}</p>}

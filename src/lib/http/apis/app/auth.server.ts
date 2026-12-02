@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { ACCESS_TOKEN, REFRESH_TOKEN } from "@/utils/cookie-names";
 import { BaseResponse, http } from "../../http";
 import { RefreshTokenResponseAuthAppDto } from "../dtos/app/auth/refresh-token-response.auth.dto";
 
@@ -10,7 +11,7 @@ export const refreshToken = async () => {
   const response = await http.post<
     BaseResponse<RefreshTokenResponseAuthAppDto>
   >("/auth/refresh", {
-    refreshToken: cookie.get("refreshToken")?.value,
+    refreshToken: cookie.get(REFRESH_TOKEN)?.value,
   });
 
   if (response.data.code !== 200) {
@@ -22,6 +23,6 @@ export const refreshToken = async () => {
 
 export const logout = async () => {
   const cookie = await cookies();
-  cookie.delete("accessToken");
-  cookie.delete("refreshToken");
+  cookie.delete(ACCESS_TOKEN);
+  cookie.delete(REFRESH_TOKEN);
 };

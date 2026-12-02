@@ -1,18 +1,24 @@
 "use client";
 
-import { Pagination, PaginationResultCount } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { useMemo, useState } from "react";
 import { UnitsFilter } from "./UnitsFilter";
-import { RotateCcw } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { UnitsTable } from "./UnitsTable";
 import { useUnitsFilterStore } from "@/lib/store/stores/units-store";
 import {
   useUnits,
   UseUnitsSearchParams,
 } from "@/app/admin/_hooks/apis/useUnits";
+import {
+  AdminListBody,
+  AdminListSummary,
+  AdminPageHeader,
+  listCountText,
+} from "@/app/admin/_components/AdminPage";
 import { UnitCreateModal } from "./UnitCreateModal";
+import { EXAM_ENABLED } from "@/utils/features";
 
 const Units = () => {
   const store = useUnitsFilterStore();
@@ -32,6 +38,7 @@ const Units = () => {
   }, [store.searchQuery, store.page, store.pageSize]);
 
   const { units, totalCount, isLoading, error } = useUnits(apiParams);
+  const hasFilter = Boolean(store.searchQuery.trim());
 
   return (
     <>
@@ -40,49 +47,34 @@ const Units = () => {
         onOpenChange={setOpenCreateModal}
       />
 
-      <div className="flex w-full flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <Label className="text-lg">능력 단위 관리</Label>
-          <div className="flex ml-auto gap-2">
-            <Button
-              type="button"
-              size="default"
-              onClick={() => setOpenCreateModal(true)}
-              variant="outline"
-              className="rounded-xl"
-            >
-              능력단위 등록
-            </Button>
-            <Button
-              type="button"
-              size="default"
-              onClick={store.clearAll}
-              variant="ghost"
-              className="rounded-xl bg-neutral-200 text-black hover:text-white"
-            >
-              <RotateCcw className="h-4 w-4" />
-              초기화
-            </Button>
-          </div>
-        </div>
+      <AdminPageHeader
+        title="능력단위 관리"
+        description={
+          EXAM_ENABLED
+            ? "문제를 담는 묶음이에요. 문제는 능력단위 안에 등록하고, 능력단위는 시험에 묶어요."
+            : "문제를 담는 묶음이에요. 문제는 능력단위 안에 등록해요."
+        }
+      >
+        <Button type="button" onClick={() => setOpenCreateModal(true)}>
+          <Plus aria-hidden="true" />
+          능력단위 등록
+        </Button>
+      </AdminPageHeader>
 
-        <UnitsFilter />
-      </div>
+      <UnitsFilter />
 
-      <PaginationResultCount
-        isLoading={isLoading}
-        error={error}
-        totalCount={totalCount}
-        currentPage={store.page}
-        pageSize={store.pageSize}
-      />
-
-      <UnitsTable
-        items={units}
-        isLoading={isLoading}
-        pageNum={store.page}
-        perPage={store.pageSize}
-      />
+      <AdminListBody>
+        <AdminListSummary
+          text={listCountText({
+            isLoading,
+            error,
+            totalCount,
+            label: "능력단위",
+          })}
+          onReset={hasFilter ? store.clearAll : undefined}
+        />
+        <UnitsTable items={units} isLoading={isLoading} />
+      </AdminListBody>
 
       <Pagination
         totalCount={totalCount}

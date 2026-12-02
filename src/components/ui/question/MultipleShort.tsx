@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import ResultDialogByWrong from "./ResultDialogByWrong";
-import { QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
+import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
 // 1. 상태 및 액션 타입 정의 (공통 패턴)
 interface QuestionState {
@@ -31,6 +31,7 @@ interface QuestionMultipleShortProps {
   question: string;
   additionalText?: string | null;
   photos?: QuestionPhoto[] | null;
+  group?: QuestionGroupData | null;
   initialUserAnswer?: ShortAnswerItem[]; // 초기값 지원을 위해 추가
   // Hooks 대신 전달받을 상태 객체
   questionState: QuestionState;
@@ -42,6 +43,7 @@ export const QuestionMultipleShort = ({
   question,
   additionalText,
   photos,
+  group,
   initialUserAnswer,
   questionState,
   answerState,
@@ -177,6 +179,7 @@ export const QuestionMultipleShort = ({
           question="다음 빈칸에 알맞은 말을 넣으세요."
           additionalText={additionalText}
           photos={photos}
+          group={group}
         />
 
         <form onSubmit={handleSubmit} className="space-y-4">

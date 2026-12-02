@@ -1,5 +1,6 @@
 import { getQuestionSesstionById } from "@/lib/http/apis/app/question-session";
 import { cookies } from "next/headers";
+import { ACCESS_TOKEN } from "@/utils/cookie-names";
 import WrongQuestion from "./_components/WrongQuestion";
 import { QuestionSessionProvider } from "@/lib/store/providers/question-session.provider";
 import { WrongQuestionProvider } from "@/lib/store/providers/wrong-question.provider";
@@ -20,7 +21,7 @@ const WrongQuestionPage = async ({
   params: Promise<{ wrongId: number }>;
 }) => {
   const cookie = await cookies();
-  const accessToken = cookie.get("accessToken")?.value;
+  const accessToken = cookie.get(ACCESS_TOKEN)?.value;
   const { wrongId } = await params;
 
   const wrongQuestion = await getWrongQuestionById(wrongId, {

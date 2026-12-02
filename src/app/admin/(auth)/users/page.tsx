@@ -1,9 +1,10 @@
-import Users from './_components/Users';
+import { AdminPage } from "@/app/admin/_components/AdminPage";
+import Users from "./_components/Users";
 
 export default function AdminUsersPage() {
   return (
-    <div className="flex flex-col gap-8 px-8 py-4">
+    <AdminPage>
       <Users />
-    </div>
+    </AdminPage>
   );
 }

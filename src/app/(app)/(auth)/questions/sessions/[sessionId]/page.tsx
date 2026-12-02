@@ -1,6 +1,7 @@
 import { getQuestionSesstionById } from "@/lib/http/apis/app/question-session";
 import { SessionType } from "@/lib/http/apis/dtos/common/session-type.enum";
 import { cookies } from "next/headers";
+import { ACCESS_TOKEN } from "@/utils/cookie-names";
 import QuestionSession from "./_components/QuestionSession";
 import { Suspense } from "react";
 import { QuestionSessionProvider } from "@/lib/store/providers/question-session.provider";
@@ -10,7 +11,7 @@ export const generateMetadata = async ({
   params: Promise<{ sessionId: string }>;
 }) => {
   const cookie = await cookies();
-  const accessToken = cookie.get("accessToken")?.value;
+  const accessToken = cookie.get(ACCESS_TOKEN)?.value;
   const { sessionId } = await params;
   try {
     const session = await getQuestionSesstionById(sessionId, {
@@ -46,7 +47,7 @@ const LearnUnitPage = async ({
   params: Promise<{ sessionId: string }>;
 }) => {
   const cookie = await cookies();
-  const accessToken = cookie.get("accessToken")?.value;
+  const accessToken = cookie.get(ACCESS_TOKEN)?.value;
   const { sessionId } = await params;
 
   const session = await getQuestionSesstionById(sessionId, {

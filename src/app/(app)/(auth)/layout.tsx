@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { me } from "@/lib/http/apis/app/auth";
+import { ACCESS_TOKEN } from "@/utils/cookie-names";
 import Login from "../_components/Login";
 
 export default async function AuthLayout({
@@ -8,7 +9,7 @@ export default async function AuthLayout({
   children: React.ReactNode;
 }>) {
   const cookie = await cookies();
-  const accessToken = cookie.get("accessToken")?.value ?? null;
+  const accessToken = cookie.get(ACCESS_TOKEN)?.value ?? null;
 
   if (!accessToken) {
     return <Login />;

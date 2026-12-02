@@ -1,100 +1,35 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { useState } from "react";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { GetUnitAdminDto } from "@/lib/http/apis/dtos/admin/question/get-unit.admin.dto";
 import { useUnitUpdate } from "@/app/admin/_hooks/apis/useUnits";
 import { Button } from "@/components/ui/button";
+import {
+  AdminTable,
+  VisibleBadge,
+  adminCellClass,
+  adminRowClass,
+  type AdminColumn,
+} from "@/app/admin/_components/AdminTable";
 import { UnitUpdateModal } from "./UnitUpdateModal";
 import { UnitDeleteDialog } from "./UnitDeleteDialog";
+import { EXAM_ENABLED } from "@/utils/features";
 
 interface UnitTableProps {
   items: GetUnitAdminDto[];
-  pageNum?: number;
-  perPage?: number;
   isLoading?: boolean;
 }
 
-const TABLE_HEADERS = [
-  "ID",
-  "능력단위",
-  "시험",
-  "문제 수",
-  "표시여부",
-  "관리",
-] as const;
-
-const COLUMN_STYLES = [
-  "bg-accent align-top w-8",
-  "align-top w-24",
-  "bg-accent align-top w-40",
-  "align-top w-16",
-  "bg-accent align-top w-24",
-  "align-top w-32",
-] as const;
-
-function TableHeaderRow() {
-  return (
-    <TableHeader>
-      <TableRow className="bg-neutral-300 dark:bg-neutral-600">
-        {TABLE_HEADERS.map(header => (
-          <TableHead key={header}>{header}</TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
-  );
-}
-
-function LoadingTableBody() {
-  return (
-    <TableBody>
-      {Array.from({ length: 5 }, (_, idx) => (
-        <TableRow key={idx} className="h-24">
-          <TableCell className={COLUMN_STYLES[0]}>
-            <Skeleton className="h-4 w-6" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[1]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[2]}>
-            <Skeleton className="h-4 w-32" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[3]}>
-            <Skeleton className="h-4 w-8" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[4]}>
-            <Skeleton className="h-4 w-24" />
-          </TableCell>
-          <TableCell className={COLUMN_STYLES[5]}>
-            <Skeleton className="h-8 w-24" />
-          </TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  );
-}
-
-function EmptyTableBody() {
-  return (
-    <TableBody>
-      <TableRow>
-        <TableCell
-          colSpan={TABLE_HEADERS.length}
-          className="py-8 text-center text-muted-foreground"
-        >
-          일치하는 데이터가 없습니다.
-        </TableCell>
-      </TableRow>
-    </TableBody>
-  );
-}
+// 시험 기능을 끈 환경에서는 "시험" 칸을 뺀다.
+const COLUMNS: readonly AdminColumn[] = [
+  { key: "id", header: "번호", className: "w-20" },
+  { key: "name", header: "능력단위" },
+  ...(EXAM_ENABLED ? [{ key: "exams", header: "시험" }] : []),
+  { key: "count", header: "문제 수", className: "w-24" },
+  { key: "visible", header: "학생 화면", className: "w-28" },
+  { key: "manage", header: "관리", className: "w-40" },
+];
+/** "시험" 칸 다음 칸이 몇 번째인지(줄무늬 색을 칸 순서로 정한다). */
+const AFTER_EXAMS = EXAM_ENABLED ? 3 : 2;
 
 function UnitTableRow({ item }: { item: GetUnitAdminDto }) {
   const [openModal, setOpenModal] = useState(false);
@@ -122,33 +57,41 @@ function UnitTableRow({ item }: { item: GetUnitAdminDto }) {
         unit={item}
       />
 
-      <TableRow className="h-24">
-        <TableCell className={COLUMN_STYLES[0]}>{item.id}</TableCell>
-        <TableCell className={COLUMN_STYLES[1]}>{item.name}</TableCell>
-        <TableCell className={COLUMN_STYLES[2]}>
-          {item.exams.length > 0
-            ? item.exams.map((exam) => `${exam.title} (${exam.type})`).join(", ")
-            : "-"}
+      <TableRow className={adminRowClass}>
+        <TableCell className={adminCellClass(0)}>{item.id}</TableCell>
+        <TableCell className={adminCellClass(1, "whitespace-normal")}>
+          {item.name}
         </TableCell>
-        <TableCell className={COLUMN_STYLES[3]}>
-          {item.questionCount ?? 0}
+        {EXAM_ENABLED && (
+          <TableCell className={adminCellClass(2, "whitespace-normal")}>
+            {item.exams.length > 0
+              ? item.exams
+                  .map((exam) => `${exam.title} (${exam.type})`)
+                  .join(", ")
+              : "-"}
+          </TableCell>
+        )}
+        <TableCell className={adminCellClass(AFTER_EXAMS, "tabular-nums")}>
+          {(item.questionCount ?? 0).toLocaleString("ko-KR")}개
         </TableCell>
-        <TableCell className={COLUMN_STYLES[4]}>
-          {item.isDisplayed ? "표시" : "숨김"}
+        <TableCell className={adminCellClass(AFTER_EXAMS + 1)}>
+          <VisibleBadge visible={item.isDisplayed} />
         </TableCell>
-        <TableCell className={COLUMN_STYLES[5]}>
+        <TableCell className={adminCellClass(AFTER_EXAMS + 2)}>
           <div className="flex gap-2">
             <Button
               variant="outline"
               size="sm"
+              aria-label={`${item.name} 고치기`}
               onClick={() => setOpenModal(true)}
             >
-              수정
+              고치기
             </Button>
             <Button
               variant="outline"
               size="sm"
               className="text-destructive hover:text-destructive"
+              aria-label={`${item.name} 삭제`}
               onClick={() => setOpenDeleteDialog(true)}
             >
               삭제
@@ -160,34 +103,17 @@ function UnitTableRow({ item }: { item: GetUnitAdminDto }) {
   );
 }
 
-function DataTableBody({ items }: { items: GetUnitAdminDto[] }) {
+export function UnitsTable({ items, isLoading = false }: UnitTableProps) {
   return (
-    <TableBody>
-      {items.map(item => (
+    <AdminTable
+      columns={COLUMNS}
+      isLoading={isLoading}
+      isEmpty={!items?.length}
+      emptyText="일치하는 능력단위가 없어요."
+    >
+      {items?.map((item) => (
         <UnitTableRow key={item.id} item={item} />
       ))}
-    </TableBody>
-  );
-}
-
-export function UnitsTable({
-  items,
-  pageNum = 1,
-  perPage,
-  isLoading = false,
-}: UnitTableProps) {
-  const tableBody = useMemo(() => {
-    if (isLoading) return <LoadingTableBody />;
-    if (!items?.length) return <EmptyTableBody />;
-    return <DataTableBody items={items} />;
-  }, [isLoading, items, pageNum, perPage]);
-
-  return (
-    <Card className="m-0 p-0">
-      <Table className="overflow-hidden rounded-xl">
-        <TableHeaderRow />
-        {tableBody}
-      </Table>
-    </Card>
+    </AdminTable>
   );
 }

@@ -5,7 +5,7 @@ import ResultDialog from "./ResultDialog";
 import BottomKeypad from "./BottomKeypad";
 import { YesNoSegment } from "./TrueFalseSegment";
 import ResultDialogByWrong from "./ResultDialogByWrong";
-import { QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
+import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
 // 1. 상태 및 액션 타입 정의 (공통 패턴)
 interface QuestionState {
@@ -25,6 +25,7 @@ interface QuestionTrueFalseProps {
   question: string;
   additionalText?: string | null;
   photos?: QuestionPhoto[] | null;
+  group?: QuestionGroupData | null;
   initialUserAnswer?: boolean;
   // Hooks 대신 전달받을 상태 객체
   questionState: QuestionState;
@@ -36,6 +37,7 @@ export const QuestionTrueFalse = ({
   question,
   additionalText,
   photos,
+  group,
   initialUserAnswer,
   questionState,
   answerState,
@@ -81,6 +83,7 @@ export const QuestionTrueFalse = ({
           question={question}
           additionalText={additionalText}
           photos={photos}
+          group={group}
         />
 
         <form onSubmit={handleSubmit}>

@@ -3,7 +3,7 @@ import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import { useState } from "react";
 import ResultDialogByWrong from "./ResultDialogByWrong";
-import { QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
+import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
 // 1. Props 타입을 정의합니다.
 // (실제 프로젝트의 타입 정의에 맞춰 any 등을 구체적인 타입으로 변경해주세요)
@@ -24,6 +24,7 @@ interface QuestionInterviewProps {
   question: string;
   additionalText?: string | null;
   photos?: QuestionPhoto[] | null;
+  group?: QuestionGroupData | null;
   initialUserAnswer?: string;
   // 두 훅의 데이터를 객체 형태로 받습니다.
   questionState: QuestionState;
@@ -35,6 +36,7 @@ export const QuestionInterview = ({
   question,
   additionalText,
   photos,
+  group,
   initialUserAnswer,
   questionState,
   answerState,
@@ -78,6 +80,7 @@ export const QuestionInterview = ({
           question={question}
           additionalText={additionalText}
           photos={photos}
+          group={group}
         />
 
         <form onSubmit={handleSubmit} className="space-y-4">

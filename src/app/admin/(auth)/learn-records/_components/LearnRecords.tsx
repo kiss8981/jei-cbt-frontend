@@ -1,17 +1,20 @@
 "use client";
 
 import { useQuestionSessions } from "@/app/admin/_hooks/apis/useQuestionSessions";
-import { Pagination, PaginationResultCount } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { useMemo } from "react";
-import { RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { LearnRecordsFilter } from "./LearnRecordsFilter";
 import { UseQuestionSessionsSearchParams } from "@/app/admin/_hooks/apis/useQuestionSessions";
 import { LearnRecordsTable } from "./LearnRecordsTable";
 import { useAdminQuestionSessionFilterStore } from "@/lib/store/stores/admin-question-sessions-store";
+import {
+  AdminListBody,
+  AdminListSummary,
+  AdminPageHeader,
+  listCountText,
+} from "@/app/admin/_components/AdminPage";
 
-const Questions = () => {
+const LearnRecords = () => {
   const store = useAdminQuestionSessionFilterStore();
 
   const apiParams = useMemo(() => {
@@ -29,43 +32,30 @@ const Questions = () => {
 
   const { questions, totalCount, isLoading, error } =
     useQuestionSessions(apiParams);
+  const hasFilter = Boolean(store.searchQuery.trim());
 
   return (
     <>
-      <div className="flex w-full flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <Label className="text-lg">학습 관리</Label>
-          <div className="flex ml-auto gap-2">
-            <Button
-              type="button"
-              size="default"
-              onClick={store.clearAll}
-              variant="ghost"
-              className="rounded-xl bg-neutral-200 text-black hover:text-white"
-            >
-              <RotateCcw className="h-4 w-4" />
-              초기화
-            </Button>
-          </div>
-        </div>
-
-        <LearnRecordsFilter />
-      </div>
-
-      <PaginationResultCount
-        isLoading={isLoading}
-        error={error}
-        totalCount={totalCount}
-        currentPage={store.page}
-        pageSize={store.pageSize}
+      <AdminPageHeader
+        title="학습 기록 조회"
+        description="학생이 언제, 얼마나 공부했는지 봐요."
       />
 
-      <LearnRecordsTable
-        items={questions}
-        isLoading={isLoading}
-        pageNum={store.page}
-        perPage={store.pageSize}
-      />
+      <LearnRecordsFilter />
+
+      <AdminListBody>
+        <AdminListSummary
+          text={listCountText({
+            isLoading,
+            error,
+            totalCount,
+            label: "학습 기록",
+            counter: "건",
+          })}
+          onReset={hasFilter ? store.clearAll : undefined}
+        />
+        <LearnRecordsTable items={questions} isLoading={isLoading} />
+      </AdminListBody>
 
       <Pagination
         totalCount={totalCount}
@@ -76,4 +66,4 @@ const Questions = () => {
   );
 };
 
-export default Questions;
+export default LearnRecords;

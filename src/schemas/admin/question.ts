@@ -32,6 +32,7 @@ export const adminUpdateQuestionSchema = z.object({
         id: z.number().nullable().optional(), // 기존 ID (없으면 null)
         content: z.string().min(1, { message: "보기 내용을 입력해주세요." }),
         isCorrect: z.boolean(), // 정답 여부
+        imageKey: z.string().nullable().optional(),
       })
     )
     .optional(),

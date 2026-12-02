@@ -1,3 +1,4 @@
+import type { QuestionGroupData, QuestionPhoto } from '@/components/ui/question/QuestionGroupCard';
 import { Expose } from "class-transformer";
 import { GetPhotoMappingAdminDto } from "../upload/get-photo-mapping.admin.dto";
 import { QuestionType } from "../../common/question-type.enum";
@@ -35,6 +36,18 @@ export class GetQuestionAdminDto {
 
   @Expose()
   createdAt: Date;
+
+  @Expose()
+  group?: (QuestionGroupData & { version: number }) | null;
+
+  @Expose()
+  sourceLabel?: string | null;
+
+  @Expose()
+  sourceNumber?: string | null;
+
+  @Expose()
+  sourceImportJobId?: number | null;
 }
 
 export class GetTrueFalseQuestionAdminDto extends GetQuestionAdminDto {
@@ -61,7 +74,7 @@ export class GetMultipleChoiceQuestionAdminDto extends GetQuestionAdminDto {
   isMultipleAnswer: boolean; // 다중 정답 여부 서비스단에서 관리 프론트 미사용
 
   @Expose()
-  choices: { id: number; content: string; isCorrect: boolean }[];
+  choices: { id: number; content: string; isCorrect: boolean; image?: QuestionPhoto | null }[];
 }
 
 export class GetMatchingQuestionAdminDto extends GetQuestionAdminDto {

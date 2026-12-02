@@ -1,3 +1,4 @@
+import type { QuestionGroupData } from '@/components/ui/question/QuestionGroupCard';
 import { Expose } from "class-transformer";
 import { QuestionType } from "../../common/question-type.enum";
 
@@ -38,6 +39,9 @@ export class GetQuestionAppDto {
   photos: GetQuestionPhotoAppDto[];
 
   @Expose()
+  group?: QuestionGroupData | null;
+
+  @Expose()
   unitId: number;
 
   @Expose()
@@ -68,7 +72,7 @@ export class GetMultipleChoiceQuestionAppDto extends GetQuestionAppDto {
   isMultipleAnswer: boolean;
 
   @Expose()
-  choices: { id: number; option: string }[];
+  choices: { id: number; option: string; image?: GetQuestionPhotoAppDto | null }[];
 }
 
 export class GetMatchingQuestionAppDto extends GetQuestionAppDto {

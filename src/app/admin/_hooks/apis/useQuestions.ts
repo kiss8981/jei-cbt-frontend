@@ -7,7 +7,10 @@ import {
   BaseResponse,
   PaginationResponse,
 } from "@/lib/http/admin-http";
-import { GetQuestionListAdminDto } from "@/lib/http/apis/dtos/admin/question/get-question-list.admin.dto";
+import {
+  GetQuestionListAdminDto,
+  QuestionListRows,
+} from "@/lib/http/apis/dtos/admin/question/get-question-list.admin.dto";
 import { GetQuestionAdminUnionDto } from "@/lib/http/apis/dtos/admin/question/get-question.admin.dto";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -22,6 +25,7 @@ export interface UseQuestionsSearchParams {
   limit?: number;
   unitIds?: string;
   questionTypes?: string;
+  sourceImportJobId?: number;
 }
 
 export function useQuestions(searchParams: UseQuestionsSearchParams) {
@@ -34,6 +38,7 @@ export function useQuestions(searchParams: UseQuestionsSearchParams) {
     if (params.page) queryParams.append("page", params.page.toString());
     if (params.limit) queryParams.append("limit", params.limit.toString());
     if (params.unitIds) queryParams.append("unitIds", params.unitIds);
+    if (params.sourceImportJobId) queryParams.append('sourceImportJobId', String(params.sourceImportJobId));
     if (params.questionTypes)
       queryParams.append("questionTypes", params.questionTypes);
 
@@ -58,6 +63,36 @@ export function useQuestions(searchParams: UseQuestionsSearchParams) {
   return {
     questions,
     totalCount,
+    isLoading,
+    error,
+    refetch: mutate,
+  };
+}
+
+/** 세트를 한 줄로 세는 목록. 페이지는 줄 수로 나뉘고 세트는 페이지 사이에서 쪼개지지 않아요. */
+export function useQuestionRows(searchParams: UseQuestionsSearchParams) {
+  const debouncedKeyword = useDebounce(searchParams.keyword || "", 1500);
+  const queryParams = new URLSearchParams({ view: "rows" });
+  if (debouncedKeyword) queryParams.append("keyword", debouncedKeyword);
+  if (searchParams.page) queryParams.append("page", String(searchParams.page));
+  if (searchParams.limit) queryParams.append("limit", String(searchParams.limit));
+  if (searchParams.unitIds) queryParams.append("unitIds", searchParams.unitIds);
+  if (searchParams.sourceImportJobId)
+    queryParams.append("sourceImportJobId", String(searchParams.sourceImportJobId));
+  if (searchParams.questionTypes)
+    queryParams.append("questionTypes", searchParams.questionTypes);
+
+  const { data, isLoading, error, mutate } = useSWR<BaseResponse<QuestionListRows>>(
+    `/admin/questions?${queryParams.toString()}`,
+    adminHttpSWR,
+    { revalidateOnFocus: false, dedupingInterval: 1000 }
+  );
+
+  return {
+    rows: data?.data?.items ?? [],
+    totalCount: data?.data?.totalCount ?? 0,
+    totalQuestions: data?.data?.totalQuestions ?? 0,
+    totalGroups: data?.data?.totalGroups ?? 0,
     isLoading,
     error,
     refetch: mutate,
