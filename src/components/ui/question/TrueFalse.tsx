@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Switch } from "../switch";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
@@ -50,7 +50,7 @@ export const QuestionTrueFalse = ({
     answerState;
 
   // 3. 로컬 상태 관리 (UI 선택값)
-  const [checked, setChecked] = useState<boolean>(initialUserAnswer || false);
+  const [checked, setChecked] = useDraftField(initialUserAnswer ?? false, value => ({ answersForTrueFalse: value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

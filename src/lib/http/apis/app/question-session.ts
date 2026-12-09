@@ -1,8 +1,22 @@
 import { BaseResponse, http } from "../../http";
-import {
-  GetQuestionSessionAppDto,
-  GetQuestionSessionAppDtoUnion,
-} from "../dtos/app/question/get-question-session.app.dto";
+import type { GetQuestionSessionAppDtoUnion } from "../dtos/app/question/get-question-session.app.dto";
+
+export type MockAnswerSheet = {
+  items: { questionMapId: string; answered: boolean }[];
+};
+
+export const mockAnswerSheetKey = (userId: number, sessionId: number) =>
+  ["mock-answer-sheet", String(userId), String(sessionId)] as const;
+
+export const getMockAnswerSheet = async (sessionId: number) => {
+  const { data } = await http.get<BaseResponse<MockAnswerSheet>>(
+    `/questions/sessions/${sessionId}/answer-sheet`,
+  );
+  if (data.code !== 200) {
+    throw new Error(data.message || "답안표를 불러오지 못했습니다.");
+  }
+  return data.data;
+};
 
 export const getQuestionSesstionById = async (
   sessionId: string,

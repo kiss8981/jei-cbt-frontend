@@ -5,23 +5,17 @@ import { Spinner } from "@/components/ui/spinner";
 import UnitQuestionSessionAnswer from "../QuestionSessionAnswer";
 import UnitQuestionSessionIndex from "./UnitQuestionSessionIndex";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
-import { useSessionSegment } from "@/app/(app)/_hooks/useQuestionSessionSegment";
-import { useEffect } from "react";
+import { useSessionDrafts } from "@/app/(app)/_hooks/session-draft-context";
+
 import { FixedElapsedTimeAndQuestionIndex } from "@/components/ui/question/FixedElapsedTimeAndQuestionIndex";
 
 const UnitQuestionSession = () => {
   const { isQuestionLoading, question, session } = useQuestionSessionStore(
     state => state
   );
-  const { start, isRunning, elapsedMs } = useSessionSegment(session.id);
+  const clock = useSessionDrafts()!;
 
-  useEffect(() => {
-    if (question && !isRunning) {
-      start();
-    }
-  }, [question]);
-
-  // 컨텐츠와 고유 key를 반환하는 구조로 변경
+// 컨텐츠와 고유 key를 반환하는 구조로 변경
   const getContent = () => {
     if (isQuestionLoading) {
       return {
@@ -65,7 +59,8 @@ const UnitQuestionSession = () => {
       {/* 고정 UI (타이머 등)는 애니메이션 영향 받지 않도록 외부로 분리 */}
       {question && (
         <FixedElapsedTimeAndQuestionIndex
-          ms={elapsedMs}
+          ms={clock.remainingMs ?? clock.elapsedMs}
+          countdown={clock.remainingMs != null}
           currentIndex={
             session.totalQuestions - (question.nextQuestionCount || 0)
           }

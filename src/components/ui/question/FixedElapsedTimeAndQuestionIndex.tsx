@@ -1,19 +1,20 @@
 "use client";
 
 import { formatHMS } from "@/utils/formatHMS";
-import {
-  KEYPAD_BAND_HEIGHT_VAR,
-  SUBMIT_BAR_HEIGHT_VAR,
-} from "./useMeasuredHeight";
+import { ANSWER_CONTROLS_HEIGHT } from "./useMeasuredHeight";
 
 export const FixedElapsedTimeAndQuestionIndex = ({
   ms,
+  countdown = false,
   currentIndex,
   total,
+  bottomOffset = "0px",
 }: {
   ms: number;
+  countdown?: boolean;
   currentIndex?: number;
   total?: number;
+  bottomOffset?: string;
 }) => {
   return (
     <>
@@ -24,11 +25,11 @@ export const FixedElapsedTimeAndQuestionIndex = ({
         style={{
           // 아래 고정 영역(답 고르는 단추 + 이전·제출 단추)의 실제 높이 바로 위에 띄운다.
           // 숫자를 박아 두면 고정 영역 높이가 달라질 때 겹쳐서 잘려 보인다.
-          bottom: `calc(max(var(${SUBMIT_BAR_HEIGHT_VAR}, 64px), var(${KEYPAD_BAND_HEIGHT_VAR}, 0px)) + 10px)`,
+          bottom: `calc(${ANSWER_CONTROLS_HEIGHT} + ${bottomOffset} + 10px)`,
         }}
         key="elapsed-time"
       >
-        {formatHMS(Math.round(ms / 1000))}{" "}
+        {countdown && "남은 시간 "}{formatHMS(countdown ? Math.ceil(ms / 1000) : Math.round(ms / 1000))}{" "}
         {currentIndex !== undefined && total !== undefined ? (
           <span className="ml-2 text-gray-500 dark:text-gray-400">
             {currentIndex}번 / {total} 문제

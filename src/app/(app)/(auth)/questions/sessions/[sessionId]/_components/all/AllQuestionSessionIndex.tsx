@@ -1,12 +1,12 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import SessionStartControls from "../SessionStartControls";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
 import { formatHMS } from "@/utils/formatHMS";
 import { motion } from "framer-motion";
 import { BookOpen, Timer } from "lucide-react";
 
 const AllQuestionSessionIndex = () => {
-  const { session, nextQuestion, currentQuestion } = useQuestionSessionStore(
+  const { session } = useQuestionSessionStore(
     state => state
   );
 
@@ -48,22 +48,7 @@ const AllQuestionSessionIndex = () => {
           </div>
 
           <div className="flex flex-col mt-auto">
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (session.lastQuestionMapId) {
-                    currentQuestion();
-                    return;
-                  }
-
-                  nextQuestion();
-                }}
-                className="w-full"
-              >
-                {session.lastQuestionMapId ? "이어하기" : "학습시작"}
-              </Button>
-            </div>
+            <SessionStartControls totalQuestions={session.totalQuestions} />
           </div>
         </div>
       </div>

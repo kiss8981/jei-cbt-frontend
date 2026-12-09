@@ -1,5 +1,6 @@
+import { useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Input } from "../input";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import ResultDialogByWrong from "./ResultDialogByWrong";
@@ -69,7 +70,7 @@ export const QuestionMultipleShort = ({
   const maxIndex = indices.length > 0 ? Math.max(...indices) : -1;
 
   // 5. 로컬 상태 관리
-  const [answers, setAnswers] = useState<string[]>(() => {
+  const [answers, setAnswers] = useDraftField<string[]>(() => {
     // 배열 크기 설정
     const arr = Array.from({ length: maxIndex + 1 }, () => "");
 
@@ -82,7 +83,7 @@ export const QuestionMultipleShort = ({
       });
     }
     return arr;
-  });
+  }, values => ({ answersForMultipleShortAnswer: values.map((content, orderIndex) => ({ content, orderIndex })).filter(item => indices.includes(item.orderIndex)) }));
 
   const handleAnswerChange = (index: number, value: string) => {
     setAnswers(prev => {
