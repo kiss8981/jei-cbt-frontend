@@ -1,5 +1,6 @@
+import { useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Input } from "../input";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import ResultDialogByWrong from "./ResultDialogByWrong";
@@ -55,7 +56,7 @@ export const QuestionMultipleChoiceInput = ({
     answerState;
 
   const input = useRef<HTMLInputElement>(null);
-  const [answer, setAnswer] = useState(initialUserAnswer || "");
+  const [answer, setAnswer] = useDraftField(initialUserAnswer || "", value => ({ answersForShortAnswer: value }));
 
   useEffect(() => {
     if (input.current) {

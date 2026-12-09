@@ -1,4 +1,5 @@
 "use client";
+import { useSessionDrafts } from "./session-draft-context";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { http, BaseResponse } from "@/lib/http/http";
@@ -24,6 +25,13 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { GetQuestionSessionResultAppDto } from "@/lib/http/apis/dtos/app/question/get-question-session-result.app.dto";
 import { QuestionType } from "@/lib/http/apis/dtos/common/question-type.enum";
+import { useSWRConfig } from "swr";
+import { useAuthStore } from "@/lib/store/providers/auth.provider";
+import { getAuthStoreInstance } from "@/lib/store/stores/auth.store";
+import {
+  type MockAnswerSheet,
+  mockAnswerSheetKey,
+} from "@/lib/http/apis/app/question-session";
 
 export const useQuestionSessionByUnitId = () => {
   const [unitId, setUnitId] = useState<number | null>(null);
@@ -126,7 +134,7 @@ export const useLastQuestionSession = () => {
     try {
       const { data } = await http.get<
         BaseResponse<GetQuestionSessionAppDtoUnion>
-      >(`/questions/sessions/latest`);
+      >(`/questions/sessions/latest?legacyResume=true`);
 
       if (data.code !== 200) {
         throw new Error(
@@ -194,6 +202,7 @@ export const useQuestionSessionByMock = () => {
         BaseResponse<GetUnitQuestionSessionAppDto>
       >(`/questions/sessions/by-mock`, {
         type: "UNIT",
+        timedStart: true,
         unitIds: unitIds.map(id => Number(id)),
         count,
       });
@@ -316,37 +325,42 @@ export const useQuestionSession = (sessionId: number) => {
 };
 
 export const useQuestionSessionAnswer = () => {
+  const runtime = useSessionDrafts();
   const [isLoading, setIsLoading] = useState(false);
   const {
     question: questionMap,
     session,
-    isFirstQuestion,
-    previousQuestion,
     nextQuestion,
     hasMoreQuestions,
+    beginMockAnswerSubmission,
+    endMockAnswerSubmission,
   } = useQuestionSessionStore(state => state);
+  const userId = useAuthStore(state => state.user?.sub);
+  const { mutate } = useSWRConfig();
   const [isResultOpen, setIsResultOpen] = useState(false);
-
-  const [mockEndDialogOpen, setMockEndDialogOpen] = useState(false);
 
   const [result, setResult] = useState<SubmissionAnswerResponseAppDto | null>(
     null
   );
 
   const submit = async (payload: SubmissionAnswerRequestAppDto) => {
+    if (runtime?.busy || !questionMap || !beginMockAnswerSubmission()) return;
+
     try {
       setIsLoading(true);
       const { data } = await http.post<
         BaseResponse<SubmissionAnswerResponseAppDto>
       >(
-        `/questions/sessions/${session.id}/submit/${questionMap?.questionMapId}`,
-        payload
+        `/questions/sessions/${session.id}/submit/${questionMap.questionMapId}`,
+        payload,
+        { headers: { "x-session-revision": String(runtime?.revision ?? 0) } },
       );
 
       if (data.code !== 200) {
         throw new Error(data.message || "문제 답변 제출에 실패했습니다.");
       }
 
+      await runtime?.submitted(questionMap.questionMapId);
       switch (session.type) {
         case "UNIT":
         case "ALL":
@@ -354,6 +368,20 @@ export const useQuestionSessionAnswer = () => {
           setIsResultOpen(true);
           break;
         case "MOCK":
+          if (getAuthStoreInstance().getState().user?.sub !== userId) break;
+          if (userId != null) {
+            void mutate<MockAnswerSheet>(
+              mockAnswerSheetKey(userId, session.id),
+              sheet => sheet && ({
+                items: sheet.items.map(item =>
+                  item.questionMapId === String(questionMap.questionMapId)
+                    ? { ...item, answered: true }
+                    : item,
+                ),
+              }),
+              { revalidate: true },
+            );
+          }
           if (!hasMoreQuestions) {
             setIsResultOpen(true);
             break;
@@ -368,6 +396,7 @@ export const useQuestionSessionAnswer = () => {
     } catch (error: any) {
       toast.error(error.message);
     } finally {
+      endMockAnswerSubmission();
       setIsLoading(false);
     }
   };

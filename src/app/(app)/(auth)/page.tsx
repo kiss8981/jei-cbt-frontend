@@ -18,6 +18,7 @@ import useAppRouter from "@/hooks/useAppRouter";
 import useAppVersion from "@/hooks/useAppVersion";
 import { cn } from "@/lib/utils";
 import { useSelectedExamStore } from "@/lib/store/stores/selected-exam-store";
+import { PausedSessions } from "../_components/PausedSessions";
 import { EXAM_ENABLED } from "@/utils/features";
 import { useExamTypes, useExams } from "../_hooks/useExams";
 import { useLastQuestionSession } from "../_hooks/useQuestionSession";
@@ -245,6 +246,7 @@ export default function Home() {
           </section>
           )}
 
+          <PausedSessions />
           <section className="mt-7">
             <div className="mb-3 flex items-end justify-between gap-3 px-1">
               <div>

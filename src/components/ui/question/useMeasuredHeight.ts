@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 export const SUBMIT_BAR_HEIGHT_VAR = "--answer-submit-height";
 /** 답 고르는 단추까지 포함한 아래 고정 영역 전체 높이를 담는 CSS 변수(단추가 없으면 비어 있다). */
 export const KEYPAD_BAND_HEIGHT_VAR = "--answer-keypad-height";
+export const MOCK_ANSWER_SHEET_HEIGHT_VAR = "--mock-answer-sheet-height";
+export const ANSWER_CONTROLS_HEIGHT = `max(var(${SUBMIT_BAR_HEIGHT_VAR}, 64px), var(${KEYPAD_BAND_HEIGHT_VAR}, 0px))`;
 
 /**
  * 요소의 실제 높이(px)를 잰다.

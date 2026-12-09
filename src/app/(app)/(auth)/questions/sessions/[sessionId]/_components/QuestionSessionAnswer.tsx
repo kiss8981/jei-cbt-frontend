@@ -1,3 +1,4 @@
+import { useSessionDrafts } from "@/app/(app)/_hooks/session-draft-context";
 import { useQuestionSessionAnswer } from "@/app/(app)/_hooks/useQuestionSession";
 import { QuestionInterview } from "@/components/ui/question/Interview";
 import { QuestionMatching } from "@/components/ui/question/Matching";
@@ -6,7 +7,10 @@ import { QuestionMultipleChoiceInput } from "@/components/ui/question/MultipleCh
 import { QuestionMultipleShort } from "@/components/ui/question/MultipleShort";
 import { QuestionShortAnswer } from "@/components/ui/question/ShortAnswer";
 import { QuestionTrueFalse } from "@/components/ui/question/TrueFalse";
-import { SubmissionAnswersForMatchingAppDto } from "@/lib/http/apis/dtos/app/question/submission-answer-request.app.dto";
+import {
+  SubmissionAnswersForMatchingAppDto,
+  SubmissionAnswersForMultipleShortAppDto,
+} from "@/lib/http/apis/dtos/app/question/submission-answer-request.app.dto";
 import { QuestionType } from "@/lib/http/apis/dtos/common/question-type.enum";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
 import { motion } from "framer-motion";
@@ -16,11 +20,13 @@ const QuestionSessionAnswer = () => {
   const answerState = useQuestionSessionAnswer();
 
   const question = questionState?.question?.question;
-  const userAnswer = questionState?.question?.userAnswer;
+  const runtime = useSessionDrafts();
+  const draft = questionState.question && runtime?.draftFor(questionState.question.questionMapId);
+  const userAnswer = draft === undefined ? questionState.question?.userAnswer : draft == null ? null : Object.values(draft)[0];
 
   if (!question) return null;
 
-  const questionKey = question.id;
+  const questionKey = questionState.question?.questionMapId;
 
   const renderContent = () => {
     switch (question.type) {
@@ -110,6 +116,9 @@ const QuestionSessionAnswer = () => {
             additionalText={question.additionalText}
             group={question.group}
             photos={question.photos}
+            initialUserAnswer={
+              (userAnswer as SubmissionAnswersForMultipleShortAppDto[] | null) ?? []
+            }
             questionState={questionState}
             answerState={answerState}
             isSession

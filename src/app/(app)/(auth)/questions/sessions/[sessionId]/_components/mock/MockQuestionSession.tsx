@@ -1,29 +1,56 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion"; // motion 추가
+import { AnimatePresence, motion } from "framer-motion";
 import { Spinner } from "@/components/ui/spinner";
 import QuestionSessionAnswer from "../QuestionSessionAnswer";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
 import MockQuestionSessionIndex from "./MockQuestionSessionIndex";
-import { useSessionSegment } from "@/app/(app)/_hooks/useQuestionSessionSegment";
-import { useEffect } from "react";
+import { useSessionDrafts } from "@/app/(app)/_hooks/session-draft-context";
+import { useCallback } from "react";
 import { FixedElapsedTimeAndQuestionIndex } from "@/components/ui/question/FixedElapsedTimeAndQuestionIndex";
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/lib/store/providers/auth.provider";
+import {
+  getMockAnswerSheet,
+  mockAnswerSheetKey,
+} from "@/lib/http/apis/app/question-session";
+import useSWR from "swr";
+import MockAnswerSheet from "./MockAnswerSheet";
 
 const MockQuestionSession = () => {
-  const { isQuestionLoading, question, session } = useQuestionSessionStore(
-    state => state
+  const {
+    isQuestionLoading,
+    isMockAnswerSubmitting,
+    question,
+    session,
+    jumpToMockQuestion,
+  } = useQuestionSessionStore(state => state);
+  const clock = useSessionDrafts()!;
+  const userId = useAuthStore(state => state.user?.sub);
+  const { data: answerSheet, error, mutate } = useSWR(
+    userId == null ? null : mockAnswerSheetKey(userId, session.id),
+    () => getMockAnswerSheet(session.id),
   );
-  const { start, isRunning, elapsedMs } = useSessionSegment(session.id);
+  const current = (question?.previousQuestionCount ?? 0) + 1;
 
-  useEffect(() => {
-    if (question && !isRunning) {
-      start();
-    }
-  }, [question]);
+  const selectQuestion = useCallback(
+    async (number: number) => {
+      const target = answerSheet?.items[number - 1];
+      if (!target) return false;
 
-  // 현재 렌더링해야 할 컨텐츠와 그에 맞는 key를 결정
-  const getContent = () => {
-    if (isQuestionLoading) {
+      const moved = await jumpToMockQuestion(
+        target.questionMapId,
+        answerSheet.items[number - 2]?.questionMapId,
+      );
+      if (!moved) void mutate();
+      if (moved && number !== current) window.scrollTo(0, 0);
+      return moved;
+    },
+    [answerSheet, current, jumpToMockQuestion, mutate],
+  );
+
+const getContent = () => {
+    if (isQuestionLoading && !question) {
       return {
         key: "loading",
         component: (
@@ -35,11 +62,15 @@ const MockQuestionSession = () => {
     } else if (!question) {
       return {
         key: "index",
-        component: <MockQuestionSessionIndex />,
+        component: (
+          <MockQuestionSessionIndex
+            totalQuestions={answerSheet?.items.length ?? session.totalQuestions}
+          />
+        ),
       };
     } else {
       return {
-        key: "session-answer", // QuestionSessionAnswer 내부에서 개별 문제 전환 처리
+        key: "session-answer",
         component: <QuestionSessionAnswer />,
       };
     }
@@ -48,11 +79,19 @@ const MockQuestionSession = () => {
   const { key, component } = getContent();
 
   return (
-    <>
-      {/* 1. AnimatePresence는 '교체되는 컨텐츠'만 감쌉니다. */}
+    <div className="[--mock-answer-sheet-offset:var(--mock-answer-sheet-height,0px)] lg:[--mock-answer-sheet-offset:0px]">
+      {question && error && !answerSheet && (
+        <Button
+          variant="outline"
+          className="mx-5 mb-3"
+          onClick={() => void mutate()}
+        >
+          답안표 다시 불러오기
+        </Button>
+      )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={key} // 2. 핵심: key가 변경될 때마다 애니메이션이 트리거됩니다.
+          key={key}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -63,17 +102,26 @@ const MockQuestionSession = () => {
         </motion.div>
       </AnimatePresence>
 
-      {/* 3. 고정 요소는 AnimatePresence 밖으로 뺍니다. */}
       {question && (
-        <FixedElapsedTimeAndQuestionIndex
-          ms={elapsedMs}
-          currentIndex={
-            session.totalQuestions - (question.nextQuestionCount || 0)
-          }
-          total={session.totalQuestions}
-        />
+        <>
+          {answerSheet && (
+            <MockAnswerSheet
+              items={answerSheet.items}
+              current={current}
+              isNavigating={isQuestionLoading || isMockAnswerSubmitting}
+              onSelect={selectQuestion}
+            />
+          )}
+          <FixedElapsedTimeAndQuestionIndex
+            ms={clock.remainingMs ?? clock.elapsedMs}
+          countdown={clock.remainingMs != null}
+            currentIndex={current}
+            total={question.totalQuestionCount}
+            bottomOffset="var(--mock-answer-sheet-offset)"
+          />
+        </>
       )}
-    </>
+    </div>
   );
 };
 
