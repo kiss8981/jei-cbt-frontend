@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSWRConfig } from "swr";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -75,13 +76,13 @@ const countText = (count: number | null | undefined) =>
 function JobRow({
   job,
   remove,
+  isRemoving,
 }: {
   job: ImportJob;
   remove: (job: ImportJob) => void;
+  isRemoving: boolean;
 }) {
   const active = runningImportStates.includes(job.status);
-  const canRemove =
-    job.status !== "COMPLETED" && !job.stats?.registered && !active;
   const action = job.status === "REVIEW_READY" ? "확인하기" : "열기";
 
   return (
@@ -130,16 +131,17 @@ function JobRow({
               {action}
             </Link>
           </Button>
-          {canRemove && (
+          {!active && (
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="text-destructive hover:text-destructive"
-              aria-label={`${job.originalName} 삭제`}
+              aria-label={`${job.originalName} 이력 삭제`}
+              disabled={isRemoving}
               onClick={() => remove(job)}
             >
-              삭제
+              이력 삭제
             </Button>
           )}
         </div>
@@ -152,27 +154,47 @@ export function ImportJobsTable() {
   const [page, setPage] = useState(1);
   const [mine, setMine] = useState(false);
   const [filter, setFilter] = useState<JobStatus>();
+  const [isRemoving, setIsRemoving] = useState(false);
+  const { mutate } = useSWRConfig();
   const jobs = useQuestionImportJobs(page, mine, filter);
   const { confirm, dialog } = useImportConfirm();
   const total = jobs.data?.totalCount ?? 0;
   const items = jobs.data?.items ?? [];
   const filtered = mine || Boolean(filter);
 
+  useEffect(() => {
+    if (!jobs.data) return;
+    const lastPage = Math.max(1, Math.ceil(jobs.data.totalCount / pageSize));
+    if (page > lastPage) setPage(lastPage);
+  }, [jobs.data, page]);
+
   async function remove(job: ImportJob) {
     if (
       !(await confirm({
-        title: "이 가져오기를 삭제할까요?",
-        detail: `‘${job.originalName}’의 분석과 확인 기록이 사라져요.`,
-        action: "삭제",
+        title: "가져오기 이력을 삭제할까요?",
+        detail: `‘${job.originalName}’ 이력이 모든 관리자의 가져오기 목록에서 사라져요. 이미 등록한 문항과 학생 응답은 유지돼요.`,
+        action: "이력 삭제",
         destructive: true,
       }))
     )
       return;
+    setIsRemoving(true);
     try {
-      await importMutate(`${importPath}/${job.id}`, "delete");
-      await jobs.mutate();
+      await importMutate(`${importPath}/${job.id}/history`, "delete");
     } catch (error) {
       toast.error((error as Error).message);
+      setIsRemoving(false);
+      return;
+    }
+    toast.success("가져오기 이력을 삭제했어요.");
+    try {
+      await mutate(
+        (key) => typeof key === "string" && key.startsWith(`${importPath}?`),
+      );
+    } catch {
+      toast.error("목록을 갱신하지 못했어요. 다시 불러와 주세요.");
+    } finally {
+      setIsRemoving(false);
     }
   }
 
@@ -293,6 +315,7 @@ export function ImportJobsTable() {
               <JobRow
                 key={job.id}
                 job={job}
+                isRemoving={isRemoving}
                 remove={(selected) => void remove(selected)}
               />
             ))}

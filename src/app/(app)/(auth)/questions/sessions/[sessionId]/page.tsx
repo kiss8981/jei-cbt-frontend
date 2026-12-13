@@ -1,3 +1,4 @@
+import SessionCheckpointProvider from "./_components/SessionCheckpointProvider";
 import { getQuestionSesstionById } from "@/lib/http/apis/app/question-session";
 import { SessionType } from "@/lib/http/apis/dtos/common/session-type.enum";
 import { cookies } from "next/headers";
@@ -56,6 +57,7 @@ const LearnUnitPage = async ({
 
   return (
     <QuestionSessionProvider
+      key={sessionId}
       initStore={{
         session,
         question: null,
@@ -65,7 +67,7 @@ const LearnUnitPage = async ({
       }}
     >
       <div className=" bg-white py-4">
-        <QuestionSession session={session} />
+        <SessionCheckpointProvider key={String(session.id)}><QuestionSession session={session} /></SessionCheckpointProvider>
       </div>
     </QuestionSessionProvider>
   );

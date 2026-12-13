@@ -1,5 +1,6 @@
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Input } from "../input";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import ResultDialogByWrong from "./ResultDialogByWrong";
@@ -55,7 +56,7 @@ export const QuestionMultipleChoiceInput = ({
     answerState;
 
   const input = useRef<HTMLInputElement>(null);
-  const [answer, setAnswer] = useState(initialUserAnswer || "");
+  const [answer, setAnswer] = useDraftField(initialUserAnswer || "", value => ({ answersForShortAnswer: value }));
 
   useEffect(() => {
     if (input.current) {
@@ -98,7 +99,7 @@ export const QuestionMultipleChoiceInput = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="rounded-xl border bg-slate-50/80 p-4 space-y-3">
             <p className="text-sm text-muted-foreground">
               보기에 있는 정답을 직접 입력해 주세요.
@@ -145,7 +146,7 @@ export const QuestionMultipleChoiceInput = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
       </div>
     </div>
   );

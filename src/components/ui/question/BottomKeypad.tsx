@@ -1,6 +1,10 @@
 import { PropsWithChildren } from "react";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
-import { KEYPAD_BAND_HEIGHT_VAR, useMeasuredHeight } from "./useMeasuredHeight";
+import {
+  KEYPAD_BAND_HEIGHT_VAR,
+  SUBMIT_BAR_HEIGHT_VAR,
+  useMeasuredHeight,
+} from "./useMeasuredHeight";
 
 /** 아래 깔리는 이전·제출 단추 줄의 높이(px). 답 고르는 단추는 그 바로 위에 붙는다. */
 const SUBMIT_BAR = 55;
@@ -24,7 +28,7 @@ function Keypad({ children, offset }: PropsWithChildren<{ offset: number }>) {
         ref={bandRef}
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-background"
         style={{
-          paddingBottom: `calc(var(--safe-area-inset-bottom, 0px) + ${offset}px)`,
+          paddingBottom: `var(${SUBMIT_BAR_HEIGHT_VAR}, calc(var(--safe-area-inset-bottom, 0px) + ${offset}px))`,
         }}
         role="group"
         aria-label="답변 선택 및 제출"
