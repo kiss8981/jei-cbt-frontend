@@ -10,6 +10,7 @@ export type GetQuestionSessionElapsedMsAppDto = {
 };
 
 type Options = {
+  enabled?: boolean;
   pollMs?: number;
   tickMs?: number;
   syncMs?: number;
@@ -21,6 +22,7 @@ export function useSessionSegment(
 ) {
   const pollMs = opts.pollMs ?? 1500;
   const tickMs = opts.tickMs ?? 100;
+  const enabled = opts.enabled ?? true;
   const syncMs = opts.syncMs ?? 10_000;
 
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -36,6 +38,7 @@ export function useSessionSegment(
   const syncTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastTickAtRef = useRef<number | null>(null);
   const runningRef = useRef<boolean>(false);
+  const generation = useRef(0);
 
   const clear = (
     ref: typeof tickTimerRef | typeof pollTimerRef | typeof syncTimerRef
@@ -134,6 +137,8 @@ export function useSessionSegment(
 
   /** 세션 시작: 이때부터 poll 허용 */
   const start = useCallback(async () => {
+    if (!enabled) return;
+    const currentGeneration = generation.current;
     try {
       setIsStarting(true);
       setLastError(null);
@@ -142,10 +147,12 @@ export function useSessionSegment(
       );
       if (data.code !== 200) throw new Error(data.message || "세션 시작 실패");
 
+      if (currentGeneration !== generation.current) return;
       setIsRunning(true);
       runningRef.current = true;
 
       await syncElapsed(); // 서버 시각 보정
+      if (currentGeneration !== generation.current) return;
       startTick(); // 로컬 증가
       startPolling(); // ✅ 이제부터 poll 시작
       startPeriodicSync(); // 드리프트 보정 주기
@@ -154,7 +161,7 @@ export function useSessionSegment(
     } finally {
       setIsStarting(false);
     }
-  }, [sessionId, syncElapsed, startTick, startPolling, startPeriodicSync]);
+  }, [enabled, sessionId, syncElapsed, startTick, startPolling, startPeriodicSync]);
 
   /** 세션 종료: poll·tick 모두 종료 */
   const stop = useCallback(async () => {
@@ -197,10 +204,14 @@ export function useSessionSegment(
 
   /** 마운트: 세션 이력 표시용으로만 동기화 (poll 금지) */
   useEffect(() => {
-    syncElapsed(); // 안전: GET만
-    return () => clearAll();
+    if (enabled) syncElapsed();
+    return () => {
+      generation.current += 1;
+      runningRef.current = false;
+      clearAll();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, enabled]);
 
   return useMemo(
     () => ({

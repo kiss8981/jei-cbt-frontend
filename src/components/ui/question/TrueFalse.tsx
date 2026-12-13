@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Switch } from "../switch";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
@@ -50,7 +50,7 @@ export const QuestionTrueFalse = ({
     answerState;
 
   // 3. 로컬 상태 관리 (UI 선택값)
-  const [checked, setChecked] = useState<boolean>(initialUserAnswer || false);
+  const [checked, setChecked] = useDraftField(initialUserAnswer ?? false, value => ({ answersForTrueFalse: value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,7 +86,7 @@ export const QuestionTrueFalse = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit}>
+        <QuestionAnswerForm onSubmit={handleSubmit}>
           <div className="p-4 border rounded-lg bg-muted/20 flex items-center justify-between">
             <div className="flex items-center space-x-2 w-full justify-center">
               <span className="text-sm font-medium text-gray-500">아니요</span>
@@ -105,7 +105,7 @@ export const QuestionTrueFalse = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
 
         <BottomKeypad isSession={isSession}>
           <YesNoSegment

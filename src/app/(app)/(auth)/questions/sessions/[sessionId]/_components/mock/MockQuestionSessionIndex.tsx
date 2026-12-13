@@ -1,12 +1,12 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import SessionStartControls from "../SessionStartControls";
 import { useQuestionSessionStore } from "@/lib/store/providers/question-session.provider";
 import { formatHMS } from "@/utils/formatHMS";
 import { motion } from "framer-motion";
 import { BookOpen, Timer } from "lucide-react";
 
-const MockQuestionSessionIndex = () => {
-  const { session, nextQuestion, currentQuestion } = useQuestionSessionStore(
+const MockQuestionSessionIndex = ({ totalQuestions }: { totalQuestions: number }) => {
+  const { session } = useQuestionSessionStore(
     state => state,
   );
 
@@ -37,7 +37,7 @@ const MockQuestionSessionIndex = () => {
             <div className="flex flex-col">
               <span className="text-muted-foreground">총 문항</span>
               <span className="font-medium">
-                {session.totalQuestions.toLocaleString()}
+                {totalQuestions.toLocaleString()}
               </span>
             </div>
             <div className="flex flex-col">
@@ -50,22 +50,7 @@ const MockQuestionSessionIndex = () => {
           </div>
 
           <div className="flex flex-col mt-auto">
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (session.lastQuestionMapId) {
-                    currentQuestion();
-                    return;
-                  }
-
-                  nextQuestion();
-                }}
-                className="w-full"
-              >
-                {session.lastQuestionMapId ? "이어하기" : "학습시작"}
-              </Button>
-            </div>
+            <SessionStartControls totalQuestions={totalQuestions} />
           </div>
         </div>
       </div>

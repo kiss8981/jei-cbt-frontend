@@ -1,7 +1,7 @@
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Textarea } from "../textarea";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
-import { useState } from "react";
 import ResultDialogByWrong from "./ResultDialogByWrong";
 import { QuestionGroupData, QuestionPhoto, QuestionPrompt } from "./QuestionPrompt";
 
@@ -48,7 +48,7 @@ export const QuestionInterview = ({
   const { submit, isLoading, isResultOpen, result, setIsResultOpen } =
     answerState;
 
-  const [answer, setAnswer] = useState(initialUserAnswer || "");
+  const [answer, setAnswer] = useDraftField(initialUserAnswer || "", value => ({ answersForInterview: value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +83,7 @@ export const QuestionInterview = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="grid w-full gap-1.5">
             <Textarea
               id="answer-input"
@@ -103,7 +103,7 @@ export const QuestionInterview = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
       </div>
     </div>
   );

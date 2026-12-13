@@ -1,3 +1,4 @@
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Button } from "../button";
 import {
   Select,
@@ -6,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../select";
-import { useState } from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import { SubmissionAnswersForMatchingAppDto } from "@/lib/http/apis/dtos/app/question/submission-answer-request.app.dto";
@@ -65,7 +65,7 @@ export const QuestionMatching = ({
     answerState;
 
   // 4. UI 로컬 상태 (선택값 관리)는 그대로 유지
-  const [selections, setSelections] = useState<{ [key: number]: number }>(
+  const [selections, setSelections] = useDraftField<{ [key: number]: number }>(
     () => {
       const initialSelections: { [key: number]: number } = {};
       if (initialUserAnswer) {
@@ -74,7 +74,7 @@ export const QuestionMatching = ({
         });
       }
       return initialSelections;
-    }
+    }, value => ({ answersForMatching: Object.entries(value).map(([left, right]) => ({ leftItemId: Number(left), rightItemId: Number(right) })) })
   );
 
   const handleSelectChange = (itemId: number, value: number) => {
@@ -125,7 +125,7 @@ export const QuestionMatching = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-6 p-3 border rounded-lg bg-muted/20">
             {leftItems.map(item => (
               <div key={item.id} className="flex items-center justify-between">
@@ -163,7 +163,7 @@ export const QuestionMatching = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
       </div>
     </div>
   );

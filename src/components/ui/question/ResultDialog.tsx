@@ -1,3 +1,4 @@
+import { useSessionDrafts } from "@/app/(app)/_hooks/session-draft-context";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +52,7 @@ const ResultDialog = ({
   isResultOpen: boolean;
   setIsResultOpen: (open: boolean) => void;
 }) => {
+  const runtime = useSessionDrafts();
   const correct = result?.isCorrect ?? false;
   const router = useRouter();
   const { navigate } = useAppRouter();
@@ -72,7 +74,8 @@ const ResultDialog = ({
     nextQuestion();
   };
 
-  const onClickMockEnd = () => {
+  const onClickMockEnd = async () => {
+    if (runtime && !(await runtime.finish())) return;
     router.replace(`/questions/sessions/${session.id}/result`);
   };
 
@@ -131,7 +134,8 @@ const ResultDialog = ({
             {!hasMoreQuestions ? (
               <Button
                 variant="outline"
-                onClick={() => {
+                onClick={async () => {
+                  if (runtime && !(await runtime.finish())) return;
                   navigate("reset", "/", "(tabs)");
                 }}
               >

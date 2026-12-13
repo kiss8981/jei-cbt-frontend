@@ -1,7 +1,8 @@
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { RadioGroup, RadioGroupItem } from "../radio-group";
 import { Checkbox } from "../checkbox";
 import { Label } from "../label";
-import React, { useState } from "react";
+import React from "react";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
 import BottomKeypad from "./BottomKeypad";
@@ -65,7 +66,7 @@ export const QuestionMultipleChoice = ({
     answerState;
 
   // 5. 로컬 상태 관리 (UI 선택값)
-  const [singleSelection, setSingleSelection] = useState<number | null>(() => {
+  const [singleSelection, setSingleSelection] = useDraftField<number | null>(() => {
     // 복수 선택 모드이거나 초기값이 여러 개면 단일 선택은 null
     if (isMultiple && initialUserAnswer && initialUserAnswer.length > 0)
       return null;
@@ -73,23 +74,23 @@ export const QuestionMultipleChoice = ({
     if (initialUserAnswer && initialUserAnswer.length > 0)
       return initialUserAnswer[0];
     return null;
-  });
+  }, value => ({ answersForMultipleChoice: value == null ? [] : [Number(value)] }));
 
-  const [multipleSelections, setMultipleSelections] = useState<number[]>(
-    initialUserAnswer || []
+  const [multipleSelections, setMultipleSelections] = useDraftField<number[]>(
+    initialUserAnswer || [], value => ({ answersForMultipleChoice: value.map(Number) })
   );
 
   const handleSingleSelect = (id: number) => {
-    setSingleSelection(id);
+    setSingleSelection(Number(id));
   };
 
   const handleMultipleSelect = (id: number, isChecked: boolean) => {
     setMultipleSelections(prev => {
       const currentSelections = (prev as number[]) || [];
       if (isChecked) {
-        return [...currentSelections, id];
+        return [...currentSelections, Number(id)];
       } else {
-        return currentSelections.filter(selectedId => selectedId !== id);
+        return currentSelections.filter(selectedId => Number(selectedId) !== Number(id));
       }
     });
   };
@@ -142,11 +143,11 @@ export const QuestionMultipleChoice = ({
           )}
         </QuestionPrompt>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-3">
             {isMultiple ? (
               options.map((optionItem, key) => {
-                const isChecked = multipleSelections.includes(optionItem.id);
+                const isChecked = multipleSelections.some(selected => String(selected) === String(optionItem.id));
                 return (
                   <div
                     key={key}
@@ -210,30 +211,22 @@ export const QuestionMultipleChoice = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
 
         {!isMultiple && (
           <BottomKeypad isSession={isSession}>
             <MultipleChoiceSegment
-              multiple={isMultiple}
-              maxSelected={isMultiple ? options.length : 1}
               values={options.map((item, idx) => idx + 1)}
               value={
                 options.findIndex(
-                  item => item.id === (singleSelection as number)
+                  item => String(item.id) === String(singleSelection)
                 ) + 1
               }
-              valuesControlled={multipleSelections}
-              onChange={idx => {
-                if (isMultiple) {
-                  // BottomKeypad의 복수 선택 로직이 필요할 경우 구현
-                  // 현재 UI에서는 !isMultiple 조건 때문에 단일 선택 로직만 타게 됩니다.
-                  const selectedIdxes = idx as number[];
-                  const selectedIds = selectedIdxes.map(i => options[i - 1].id);
-                  setMultipleSelections(selectedIds);
-                } else {
-                  handleSingleSelect(options[(idx as number) - 1].id);
-                }
+              onChange={index => {
+                if (Array.isArray(index)) return;
+                setSingleSelection(
+                  index === null ? null : Number(options[index - 1].id)
+                );
               }}
               disabled={isLoading}
             />
