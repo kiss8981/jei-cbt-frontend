@@ -1,4 +1,4 @@
-import { useDraftField } from "@/app/(app)/_hooks/session-draft-context";
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Textarea } from "../textarea";
 import SubmitButton from "./SubmitButton";
 import ResultDialog from "./ResultDialog";
@@ -83,7 +83,7 @@ export const QuestionInterview = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="grid w-full gap-1.5">
             <Textarea
               id="answer-input"
@@ -103,7 +103,7 @@ export const QuestionInterview = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
       </div>
     </div>
   );

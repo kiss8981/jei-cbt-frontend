@@ -29,7 +29,7 @@ export function useMeasuredHeight<T extends HTMLElement>(cssVar?: string) {
     };
     update();
     const observer = new ResizeObserver(update);
-    observer.observe(element);
+    observer.observe(element, { box: "border-box" });
     return () => {
       observer.disconnect();
       if (cssVar) root.style.removeProperty(cssVar);

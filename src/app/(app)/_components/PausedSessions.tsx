@@ -50,9 +50,7 @@ export function PausedSessions() {
           className="flex w-full justify-between"
           onClick={() => navigate("push", `/questions/sessions/${session.id}`)}
         >
-          <span>
-            {names[session.type]} · 응시 {session.id}
-          </span>
+          <span>{names[session.type]}</span>
           <span>이어 풀기</span>
         </Button>
       ))}

@@ -1,4 +1,4 @@
-import { useDraftField } from "@/app/(app)/_hooks/session-draft-context";
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Button } from "../button";
 import {
   Select,
@@ -125,7 +125,7 @@ export const QuestionMatching = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-6 p-3 border rounded-lg bg-muted/20">
             {leftItems.map(item => (
               <div key={item.id} className="flex items-center justify-between">
@@ -163,7 +163,7 @@ export const QuestionMatching = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
       </div>
     </div>
   );

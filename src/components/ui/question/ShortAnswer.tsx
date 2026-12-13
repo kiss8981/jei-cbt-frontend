@@ -1,4 +1,4 @@
-import { useDraftField } from "@/app/(app)/_hooks/session-draft-context";
+import { QuestionAnswerForm, useDraftField } from "@/app/(app)/_hooks/session-draft-context";
 import { Input } from "../input";
 import { useEffect, useRef } from "react";
 import SubmitButton from "./SubmitButton";
@@ -99,7 +99,7 @@ export const QuestionShortAnswer = ({
           group={group}
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <QuestionAnswerForm onSubmit={handleSubmit} className="space-y-4">
           <div className="grid w-full gap-1.5">
             <Input
               ref={input}
@@ -119,7 +119,7 @@ export const QuestionShortAnswer = ({
             loadingSubmit={isLoading}
             isSession={isSession}
           />
-        </form>
+        </QuestionAnswerForm>
       </div>
     </div>
   );

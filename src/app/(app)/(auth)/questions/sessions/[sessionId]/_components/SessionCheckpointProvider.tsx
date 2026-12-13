@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { useAuthStore } from "@/lib/store/providers/auth.provider";
@@ -34,6 +34,9 @@ export default function SessionCheckpointProvider({
   const [gradeOpen, setGradeOpen] = useState(false);
   const pending = useRef(false);
   const [saveError, setSaveError] = useState("");
+  const answerFormId = useId();
+  const [submitBarContainer, setSubmitBarContainer] =
+    useState<HTMLDivElement | null>(null);
   const { start: startLegacy, elapsedMs: legacyElapsedMs } = useSessionSegment(
     session.id,
     { enabled: data?.phase === "legacy" },
@@ -51,6 +54,10 @@ export default function SessionCheckpointProvider({
     !!question && data?.phase === "running" && !busy,
   );
   const expired = !!question && data?.phase === "running" && clock.expired;
+  const answerControlsLocked =
+    busy || expired || (isQuestionLoading && !!question);
+  const pauseDisabled =
+    !data || !question || busy || isQuestionLoading || isMockAnswerSubmitting;
   const rows = data?.items ?? [];
 
   function edit(answer: DraftAnswer) {
@@ -104,14 +111,7 @@ export default function SessionCheckpointProvider({
     }
   }
   async function pause() {
-    if (
-      !data ||
-      !question ||
-      isQuestionLoading ||
-      isMockAnswerSubmitting ||
-      pending.current
-    )
-      return;
+    if (pauseDisabled || pending.current || !question) return;
     pending.current = true;
     setBusy(true);
     setSaveError("");
@@ -148,27 +148,14 @@ export default function SessionCheckpointProvider({
         submitted,
         finish,
         busy,
+        pause,
+        pauseDisabled,
+        saveError,
+        answerControlsLocked,
+        answerFormId,
+        submitBarContainer,
       }}
     >
-      {question && (
-        <div className="mx-auto mb-2 flex max-w-[600px] flex-wrap justify-end gap-2 px-4">
-          {saveError && (
-            <p role="alert" className="text-sm">
-              {saveError}
-            </p>
-          )}
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={
-              !data || busy || isQuestionLoading || isMockAnswerSubmitting
-            }
-            onClick={() => void pause()}
-          >
-            {busy ? "저장 중" : "저장하고 나가기"}
-          </Button>
-        </div>
-      )}
       {expired && (
         <div
           className="mx-auto grid max-w-[600px] gap-2 px-4 py-2"
@@ -187,9 +174,9 @@ export default function SessionCheckpointProvider({
           setIsResultOpen={setGradeOpen}
         />
       )}
-      <div inert={busy || expired || (isQuestionLoading && !!question)}>
-        {children}
-      </div>
+      <div inert={answerControlsLocked}>{children}</div>
+      {/* 저장은 제한시간이 끝나 답변 컨트롤이 잠긴 상태에서도 가능하다. */}
+      <div ref={setSubmitBarContainer} />
     </SessionDraftContext.Provider>
   );
 }

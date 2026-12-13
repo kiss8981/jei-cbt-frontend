@@ -26,6 +26,7 @@ function MockAnswerSheet({
   const [panelRef] = useMeasuredHeight<HTMLElement>(MOCK_ANSWER_SHEET_HEIGHT_VAR);
   const currentRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const focusAfterSelection = useRef<number | null>(null);
   const listId = useId();
   const summary = `응답 ${items.filter(item => item.answered).length}/${items.length}`;
 
@@ -36,12 +37,22 @@ function MockAnswerSheet({
     }
   }, [current, isExpanded]);
 
+  useEffect(() => {
+    if (isNavigating || focusAfterSelection.current !== current) return;
+    const toggle = toggleRef.current;
+    const target = toggle?.getClientRects().length ? toggle : currentRef.current;
+    target?.focus({ preventScroll: true });
+    focusAfterSelection.current = null;
+  }, [current, isExpanded, isNavigating]);
+
   const selectQuestion = async (number: number) => {
-    if (isNavigating || !(await onSelect(number))) return;
-    setIsExpanded(false);
-    if (toggleRef.current?.getClientRects().length) {
-      toggleRef.current.focus({ preventScroll: true });
+    if (isNavigating) return;
+    focusAfterSelection.current = number;
+    if (!(await onSelect(number))) {
+      focusAfterSelection.current = null;
+      return;
     }
+    setIsExpanded(false);
   };
 
   return (
@@ -100,9 +111,9 @@ function MockAnswerSheet({
                     aria-disabled={isNavigating || undefined}
                     onClick={() => void selectQuestion(number)}
                   >
-                    {number}
+                    <span className="leading-none">{number}</span>
                     {item.answered && (
-                      <Check aria-hidden="true" className="absolute top-1 right-1 size-2.5" />
+                      <Check aria-hidden="true" className="absolute top-1.25 right-2.25 size-2.25" />
                     )}
                   </Button>
                 </li>

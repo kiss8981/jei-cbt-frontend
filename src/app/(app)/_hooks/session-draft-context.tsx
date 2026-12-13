@@ -5,6 +5,7 @@ import {
   useContext,
   useRef,
   useState,
+  type ComponentProps,
   type SetStateAction,
 } from "react";
 import type { DraftAnswer } from "./useSessionCheckpoint";
@@ -18,10 +19,21 @@ export type SessionDrafts = {
   submitted: (mapId: number | string) => Promise<void>;
   finish: () => Promise<boolean>;
   busy: boolean;
+  pause: () => Promise<void>;
+  pauseDisabled: boolean;
+  saveError: string;
+  answerControlsLocked: boolean;
+  answerFormId: string;
+  submitBarContainer: HTMLDivElement | null;
 };
 
 export const SessionDraftContext = createContext<SessionDrafts | null>(null);
 export const useSessionDrafts = () => useContext(SessionDraftContext);
+
+export function QuestionAnswerForm(props: ComponentProps<"form">) {
+  const session = useSessionDrafts();
+  return <form {...props} id={session?.answerFormId ?? props.id} />;
+}
 
 // A field only becomes dirty on an actual edit, including selecting false or
 // clearing a value. Mounting/reopening an unanswered question records nothing.
